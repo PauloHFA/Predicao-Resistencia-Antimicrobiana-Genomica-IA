@@ -1696,46 +1696,46 @@
         "ciprofloxacina": {
           "versao_modelo": "kpneu-cip-1.2.0",
           "total_isolados": 90,
-          "auprc_b1": 0.8427,
-          "auprc_b4": 0.9199,
+          "auprc_b1": 0.8265,
+          "auprc_b4": 0.8336,
           "vme_b4": 0.2,
-          "me_b4": 0.2,
-          "delta_auprc_vs_b1": 0.0701,
-          "supera_b1": true,
+          "me_b4": 0.2222,
+          "delta_auprc_vs_b1": 0.0079,
+          "supera_b1": false,
           "principais_loci_shap": [
             "gyrA:S83L",
-            "locus_kmer31_poly_0026",
-            "locus_kmer31_poly_0027"
+            "marR:G103S (unitig)",
+            "locus_kmer31_poly_0067"
           ]
         },
         "gentamicina": {
           "versao_modelo": "kpneu-gen-1.2.0",
           "total_isolados": 90,
-          "auprc_b1": 0.8537,
-          "auprc_b4": 0.9429,
-          "vme_b4": 0.1522,
-          "me_b4": 0.1591,
-          "delta_auprc_vs_b1": 0.0989,
+          "auprc_b1": 0.8308,
+          "auprc_b4": 0.9194,
+          "vme_b4": 0.1026,
+          "me_b4": 0.0588,
+          "delta_auprc_vs_b1": 0.0878,
           "supera_b1": true,
           "principais_loci_shap": [
             "aac(3)-IIa",
             "cpxA:Y144C (unitig)",
-            "gyrA:S83L"
+            "locus_kmer31_poly_0056"
           ]
         },
         "ceftriaxona": {
           "versao_modelo": "kpneu-cro-1.2.0",
           "total_isolados": 90,
-          "auprc_b1": 0.9004,
-          "auprc_b4": 0.9725,
-          "vme_b4": 0.1087,
-          "me_b4": 0.0455,
-          "delta_auprc_vs_b1": 0.0673,
-          "supera_b1": true,
+          "auprc_b1": 0.9037,
+          "auprc_b4": 0.9452,
+          "vme_b4": 0.0877,
+          "me_b4": 0.2121,
+          "delta_auprc_vs_b1": 0.0418,
+          "supera_b1": false,
           "principais_loci_shap": [
             "blaCTX-M-15",
             "ompF:c.-112del (unitig)",
-            "locus_kmer31_poly_0051"
+            "locus_kmer31_poly_0019"
           ]
         }
       },
@@ -1743,31 +1743,31 @@
         "oxacilina": {
           "versao_modelo": "saureus-oxa-1.2.0",
           "total_isolados": 90,
-          "auprc_b1": 0.8534,
-          "auprc_b4": 0.8837,
-          "vme_b4": 0.1818,
-          "me_b4": 0.0435,
-          "delta_auprc_vs_b1": 0.0358,
-          "supera_b1": false,
+          "auprc_b1": 0.9232,
+          "auprc_b4": 0.9774,
+          "vme_b4": 0.122,
+          "me_b4": 0.0204,
+          "delta_auprc_vs_b1": 0.0474,
+          "supera_b1": true,
           "principais_loci_shap": [
             "mecA",
             "pbp4:c.-90T>A (unitig)",
-            "locus_kmer31_poly_0102"
+            "mecC"
           ]
         },
         "ciprofloxacina": {
           "versao_modelo": "saureus-cip-1.2.0",
           "total_isolados": 90,
-          "auprc_b1": 0.8027,
-          "auprc_b4": 0.8643,
-          "vme_b4": 0.2,
-          "me_b4": 0.2,
-          "delta_auprc_vs_b1": 0.0595,
+          "auprc_b1": 0.8981,
+          "auprc_b4": 0.9812,
+          "vme_b4": 0.0577,
+          "me_b4": 0.0526,
+          "delta_auprc_vs_b1": 0.0869,
           "supera_b1": true,
           "principais_loci_shap": [
             "grlA:S80F",
             "norA:flqB_up (unitig)",
-            "locus_kmer31_poly_0069"
+            "locus_kmer31_poly_0027"
           ]
         }
       }
@@ -1821,7 +1821,7 @@
     "modelo_multisaida_auprc_medio": 0.8906
   },
   "manifesto_dados": {
-    "gerado_em_utc": "2026-10-23T16:41:11.732984+00:00",
+    "gerado_em_utc": "2026-11-26T11:42:29.941443+00:00",
     "fonte_primaria": "BV-BRC / CARD / NCBI RefSeq",
     "versoes_bancos": {
       "amrfinderplus": "3.12.8",
@@ -1838,7 +1838,7 @@
       "atributos_f3_kmers.npz": "790419cdd3e6249357ef6ad42d2972016a1d85f11c47bbc2c089a668d3e75fd1",
       "funil_exclusao.json": "cadd5d3dbceeab50e68e074cc3d8acda3a88c3df9b82da3d61cc59bc77daf559",
       "relatorio_desduplicacao.json": "ece314a9111df15dc8cd68eab4aa04926a5257c03b552188d70de090f4deca2d",
-      "modelos_servico.pkl": "f3a0051b54c26db5686ec3fa8cd38f34c8499c0fc5cba45b25cc5a5ea9b0abd0"
+      "modelos_servico.pkl": "3ced25b9b7aaeb2b91039d3c8de06d6ba6fe09716b1b82f8b795e9f79b399070"
     },
     "termos_uso_confirmados": true,
     "aviso_regulatorio": "Uso exclusivo em pesquisa científica. Não substitui o antibiograma."
@@ -1851,8 +1851,8 @@
     "reports\\figuras\\extensoes_multiespecie_e_mic.svg"
   ],
   "mlflow_runs_registradas": [
-    "3857d319f3f0",
-    "517b9425d39d",
-    "89ab7637f772"
+    "d555cb1cb953",
+    "816d4a0384ce",
+    "2f2f04f5a61d"
   ]
 }
