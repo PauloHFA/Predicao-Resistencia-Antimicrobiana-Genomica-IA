@@ -108,9 +108,7 @@ def anotar_isolado_fasta(
         rc_ass = complemento_reverso(ass_upper)
         canon_ass = ass_upper if ass_upper <= rc_ass else rc_ass
         presente = (
-            (canon_ass in kmers_canon)
-            or (ass_upper in texto_concat)
-            or (ass_upper in rc_concat)
+            (canon_ass in kmers_canon) or (ass_upper in texto_concat) or (ass_upper in rc_concat)
         )
         atributos[id_attr] = max(atributos.get(id_attr, 0), 1 if presente else 0)
 
@@ -136,7 +134,9 @@ def construir_matrizes_atributos_coorte(
     n_isolados = len(df_genotipos_verdade)
 
     catalogo = CATALOGO_DETERMINANTES_POR_ESPECIE.get(especie, CATALOGO_DETERMINANTES_ECOLI)
-    colunas_f1_f2 = [d.id_atributo for d in catalogo if d.id_atributo in df_genotipos_verdade.columns]
+    colunas_f1_f2 = [
+        d.id_atributo for d in catalogo if d.id_atributo in df_genotipos_verdade.columns
+    ]
     for col in colunas_f1_f2:
         if col in COLUNAS_METADADOS_PROIBIDAS:
             raise ValueError(f"Violação REG-08: coluna proibida '{col}' em F1+F2.")
@@ -193,4 +193,3 @@ def construir_matrizes_atributos_coorte(
     X_k6_controle /= X_k6_controle.sum(axis=1, keepdims=True)
 
     return df_f1_f2, X_f3_sparse, nomes_f3, X_k6_controle
-

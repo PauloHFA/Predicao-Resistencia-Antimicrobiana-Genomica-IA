@@ -184,11 +184,11 @@
 
 | Espécie | Fármaco | Versão do Modelo | AUPRC Baseline B1 | AUPRC Modelo B4 ($\Delta$) | VME | Top Loci TreeSHAP |
 |---|---|---|---|---|---|---|
-| *Klebsiella pneumoniae* | `ciprofloxacina` | `kpneu-cip-1.2.0` | 0.8265 | **0.8336** (+0.0079) | 0.2000 | gyrA:S83L, marR:G103S (unitig), locus_kmer31_poly_0067 |
-| *Klebsiella pneumoniae* | `gentamicina` | `kpneu-gen-1.2.0` | 0.8308 | **0.9194** (+0.0878) | 0.1026 | aac(3)-IIa, cpxA:Y144C (unitig), locus_kmer31_poly_0056 |
-| *Klebsiella pneumoniae* | `ceftriaxona` | `kpneu-cro-1.2.0` | 0.9037 | **0.9452** (+0.0418) | 0.0877 | blaCTX-M-15, ompF:c.-112del (unitig), locus_kmer31_poly_0019 |
-| *Staphylococcus aureus* | `oxacilina` | `saureus-oxa-1.2.0` | 0.9232 | **0.9774** (+0.0474) | 0.1220 | mecA, pbp4:c.-90T>A (unitig), mecC |
-| *Staphylococcus aureus* | `ciprofloxacina` | `saureus-cip-1.2.0` | 0.8981 | **0.9812** (+0.0869) | 0.0577 | grlA:S80F, norA:flqB_up (unitig), locus_kmer31_poly_0027 |
+| *Klebsiella pneumoniae* | `ciprofloxacina` | `kpneu-cip-1.2.0` | 0.8465 | **0.9731** (+0.1302) | 0.0600 | gyrA:S83L, marR:G103S (unitig), locus_kmer31_poly_0033 |
+| *Klebsiella pneumoniae* | `gentamicina` | `kpneu-gen-1.2.0` | 0.8895 | **0.9148** (+0.0246) | 0.1429 | aac(3)-IIa, locus_kmer31_poly_0113, cpxA:Y144C (unitig) |
+| *Klebsiella pneumoniae* | `ceftriaxona` | `kpneu-cro-1.2.0` | 0.8446 | **0.9480** (+0.1013) | 0.1395 | blaCTX-M-15, ompF:c.-112del (unitig), locus_kmer31_poly_0008 |
+| *Staphylococcus aureus* | `oxacilina` | `saureus-oxa-1.2.0` | 0.8919 | **0.9575** (+0.0657) | 0.1053 | mecA, pbp4:c.-90T>A (unitig), locus_kmer31_poly_0118 |
+| *Staphylococcus aureus* | `ciprofloxacina` | `saureus-cip-1.2.0` | 0.8742 | **0.9757** (+0.1028) | 0.0476 | grlA:S80F, norA:flqB_up (unitig), locus_kmer31_poly_0031 |
 
 ### 3.2 Validação Externa Independente — Padrão NCBI Pathogen Detection AST (Seção 3.1, 7.1 e Fase 6)
 

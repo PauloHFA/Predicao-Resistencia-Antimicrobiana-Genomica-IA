@@ -120,4 +120,3 @@ def inferir_clusters_filogeneticos(
         return [str(st) for st in sts]
 
     return [f"CLUSTER_{int(c):03d}" for c in rotulos_hc]
-

@@ -72,7 +72,9 @@ def gerar_referencia_e_gff3_sintetico_ecoli() -> tuple[str, str]:
         partes_seq.append(espacador)
         pos_atual = fim + len(espacador) + 1
 
-    fasta_ref = ">NC_000913.3 Escherichia coli str. K-12 substr. MG1655\n" + "".join(partes_seq) + "\n"
+    fasta_ref = (
+        ">NC_000913.3 Escherichia coli str. K-12 substr. MG1655\n" + "".join(partes_seq) + "\n"
+    )
     gff3_str = "\n".join(linhas_gff) + "\n"
     return fasta_ref, gff3_str
 
@@ -131,7 +133,9 @@ def alinhar_kmers_contra_referencia_gff3(
 
     loci_gff = carregar_anotacao_gff3(gff3_referencia)
     linhas_fa = [lin.strip() for lin in fasta_referencia.splitlines() if lin.strip()]
-    seqid_ref = linhas_fa[0][1:].split()[0] if linhas_fa and linhas_fa[0].startswith(">") else "NC_000913.3"
+    seqid_ref = (
+        linhas_fa[0][1:].split()[0] if linhas_fa and linhas_fa[0].startswith(">") else "NC_000913.3"
+    )
     seq_ref = "".join(lin.upper() for lin in linhas_fa if not lin.startswith(">"))
 
     minimap2_bin = shutil.which("minimap2")

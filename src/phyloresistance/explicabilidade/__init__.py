@@ -45,4 +45,3 @@ __all__ = [
     "gerar_relatorio_html_isolado",
     "gerar_relatorio_pdf_isolado",
 ]
-

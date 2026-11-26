@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from phyloresistance.api.app import _EXECUTOR_FILA, processar_genoma_worker
 
@@ -19,7 +19,9 @@ class GerenciadorFilaWorkers:
     - Caso contrário, despacha no ThreadPoolExecutor local sem bloqueio de dependência externa.
     """
 
-    def __init__(self, redis_url: str | None = None, nome_fila: str = "phyloresistance_jobs") -> None:
+    def __init__(
+        self, redis_url: str | None = None, nome_fila: str = "phyloresistance_jobs"
+    ) -> None:
         self.redis_url = redis_url or os.environ.get("REDIS_URL")
         self.nome_fila = nome_fila
         self._fila_rq: Any | None = None
@@ -46,12 +48,15 @@ class GerenciadorFilaWorkers:
         farmacos_solicitados: list[str] | None = None,
     ) -> dict[str, Any]:
         """Despacha o processamento pesado do isolado para o worker e retorna metadados de fila."""
+        formato_literal: Literal["FASTA", "FASTQ"] = (
+            "FASTQ" if str(formato_entrada).upper() == "FASTQ" else "FASTA"
+        )
         if self._fila_rq is not None:
             job_rq = self._fila_rq.enqueue(
                 processar_genoma_worker,
                 job_id,
                 caminho_entrada,
-                formato_entrada,
+                formato_literal,
                 especie,
                 farmacos_solicitados,
                 job_id=job_id,
@@ -63,7 +68,7 @@ class GerenciadorFilaWorkers:
             processar_genoma_worker,
             job_id,
             caminho_entrada,
-            formato_entrada,
+            formato_literal,
             especie,
             farmacos_solicitados,
         )
@@ -72,4 +77,3 @@ class GerenciadorFilaWorkers:
         except Exception:
             pass
         return {"job_id": job_id, "modo": "threadpool_local"}
-

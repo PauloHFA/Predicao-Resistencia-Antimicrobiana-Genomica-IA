@@ -78,7 +78,9 @@ def ler_registros_fastq(conteudo_ou_caminho: str | Path) -> list[tuple[str, str,
             )
         chars_inv = set(seq) - ALFABETO_FASTA_PERMITIDO
         if chars_inv:
-            raise ErroValidacaoFASTQ(f"Caracteres inválidos fora de ACGTN em '{header}': {chars_inv}")
+            raise ErroValidacaoFASTQ(
+                f"Caracteres inválidos fora de ACGTN em '{header}': {chars_inv}"
+            )
         registros.append((header[1:].strip(), seq, qual))
 
     return registros

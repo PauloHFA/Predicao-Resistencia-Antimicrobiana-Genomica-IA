@@ -3,4 +3,3 @@
 from phyloresistance.api.app import app, criar_app, obter_registro_modelos
 
 __all__ = ["app", "criar_app", "obter_registro_modelos"]
-

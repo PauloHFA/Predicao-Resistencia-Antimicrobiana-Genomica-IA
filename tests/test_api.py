@@ -120,4 +120,3 @@ def test_rejeicao_fasta_invalido_e_especie_fora_do_dominio() -> None:
     dados = r_get.json()
     assert dados["status"] == "nao_suportado"
     assert dados["predicoes"][0]["classe"] == "nao_suportado"
-

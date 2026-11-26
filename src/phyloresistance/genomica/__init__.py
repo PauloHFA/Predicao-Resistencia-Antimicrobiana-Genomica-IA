@@ -49,4 +49,3 @@ __all__ = [
     "trimar_e_montar_fastq_para_fasta",
     "validar_fasta_entrada",
 ]
-

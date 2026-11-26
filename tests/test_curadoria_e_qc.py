@@ -153,4 +153,3 @@ def test_coorte_piloto_exercita_funil_completo() -> None:
     assert funil.removidos_intermediario >= 1
     assert funil.removidos_conflito_rotulo >= 2
     assert len(curados) >= 300
-

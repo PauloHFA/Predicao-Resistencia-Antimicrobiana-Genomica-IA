@@ -83,12 +83,27 @@ def curar_rotulos(
         total_registros_brutos=len(registros),
         modo_intermediario=modo_intermediario,
         detalhes_por_farmaco={
-            f: {"brutos": 0, "intermediarios": 0, "conflitos": 0, "aprovados_R": 0, "aprovados_S": 0}
+            f: {
+                "brutos": 0,
+                "intermediarios": 0,
+                "conflitos": 0,
+                "aprovados_R": 0,
+                "aprovados_S": 0,
+            }
             for f in farmacos_alvo
         },
     )
 
-    agrupados: dict[tuple[str, str], list[tuple[RegistroBrutoBVBRC, Literal["R", "S"], Literal["recalculado_mic", "fenotipo_declarado"]]]] = defaultdict(list)
+    agrupados: dict[
+        tuple[str, str],
+        list[
+            tuple[
+                RegistroBrutoBVBRC,
+                Literal["R", "S"],
+                Literal["recalculado_mic", "fenotipo_declarado"],
+            ]
+        ],
+    ] = defaultdict(list)
 
     for reg in registros:
         if reg.especie.strip() != especie_alvo:
@@ -145,8 +160,16 @@ def curar_rotulos(
         y_bin: Literal[0, 1] = 1 if cat_final == "R" else 0
 
         corte_ref = (pontos_corte or PONTOS_CORTE_ECOLI).get(farmaco)
-        padrao_final = corte_ref.padrao if origem_final == "recalculado_mic" and corte_ref else melhor_reg.padrao
-        versao_final = corte_ref.versao if origem_final == "recalculado_mic" and corte_ref else melhor_reg.versao_ponto_corte
+        padrao_final = (
+            corte_ref.padrao
+            if origem_final == "recalculado_mic" and corte_ref
+            else melhor_reg.padrao
+        )
+        versao_final = (
+            corte_ref.versao
+            if origem_final == "recalculado_mic" and corte_ref
+            else melhor_reg.versao_ponto_corte
+        )
 
         aprovados.append(
             RegistroCurado(
@@ -196,4 +219,3 @@ def converter_curados_para_dataframe(curados: list[RegistroCurado]) -> pd.DataFr
             ]
         )
     return pd.DataFrame([c.model_dump() for c in curados])
-

@@ -37,7 +37,9 @@ def extrair_kmers_canonicos(
     if k < 1:
         raise ValueError("Tamanho k deve ser positivo.")
 
-    contigs = [sequencia_ou_contigs] if isinstance(sequencia_ou_contigs, str) else sequencia_ou_contigs
+    contigs = (
+        [sequencia_ou_contigs] if isinstance(sequencia_ou_contigs, str) else sequencia_ou_contigs
+    )
     kmers_presentes: set[str] = set()
 
     for contig in contigs:
@@ -79,7 +81,16 @@ def extrair_kmers_via_kmc_ou_nativo(
         arquivo_dump = tmp_dir / f"kmc_{caminho.stem}.txt"
         try:
             subprocess.run(
-                [kmc_bin, f"-k{k}", "-ci1", "-fm", "-t4", str(caminho), str(prefixo_saida), str(tmp_dir)],
+                [
+                    kmc_bin,
+                    f"-k{k}",
+                    "-ci1",
+                    "-fm",
+                    "-t4",
+                    str(caminho),
+                    str(prefixo_saida),
+                    str(tmp_dir),
+                ],
                 check=True,
                 capture_output=True,
                 text=True,
@@ -114,7 +125,9 @@ def extrair_frequencias_kmers_curtos(
     Usado ESTRITAMENTE como controle negativo (ablação da Seção 2 e Seção 6.1)
     para demonstrar que composição global não captura mutações pontuais.
     """
-    contigs = [sequencia_ou_contigs] if isinstance(sequencia_ou_contigs, str) else sequencia_ou_contigs
+    contigs = (
+        [sequencia_ou_contigs] if isinstance(sequencia_ou_contigs, str) else sequencia_ou_contigs
+    )
     todos_kmers = ["".join(p) for p in product("ACGT", repeat=k)]
     indice_kmer = {km: idx for idx, km in enumerate(todos_kmers)}
     contagens = np.zeros(len(todos_kmers), dtype=np.float64)
@@ -160,7 +173,9 @@ def agrupar_kmers_equivalentes_unitigs(
             assinaturas[chave] = idx_unitig
             colunas_unicas.append(j)
             # Se o nome já for semântico (ex.: unitig_cand_*), preserva-o
-            nome_u = nome_k if nome_k.startswith("unitig_") else f"unitig_{idx_unitig:04d}_{nome_k[:12]}"
+            nome_u = (
+                nome_k if nome_k.startswith("unitig_") else f"unitig_{idx_unitig:04d}_{nome_k[:12]}"
+            )
             nomes_unitigs.append(nome_u)
             mapa_unitig_para_kmers[nome_u] = [nome_k]
         else:
@@ -244,7 +259,9 @@ class FiltroSelecaoKmersDobra:
     def transform(self, X: sp.csr_matrix | np.ndarray) -> sp.csr_matrix:
         """Aplica a máscara de atributos selecionados na dobra de treino sem reestimar estatísticas."""
         if self.indices_selecionados_ is None:
-            raise RuntimeError("FiltroSelecaoKmersDobra precisa ser ajustado com fit() antes de transform().")
+            raise RuntimeError(
+                "FiltroSelecaoKmersDobra precisa ser ajustado com fit() antes de transform()."
+            )
         X_csr = sp.csr_matrix(X)
         return (X_csr[:, self.indices_selecionados_] > 0).astype(np.float64).tocsr()
 
@@ -260,4 +277,3 @@ class FiltroSelecaoKmersDobra:
         if self.indices_selecionados_ is None:
             raise RuntimeError("FiltroSelecaoKmersDobra não ajustado.")
         return [nomes_atributos[int(i)] for i in self.indices_selecionados_]
-

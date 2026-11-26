@@ -210,13 +210,17 @@ def avaliar_qc_genoma(
         motivos.append(f"N50 insuficiente ({n50} pb < {crit.min_n50_pb} pb).")
 
     if fracao_n > crit.max_fracao_n:
-        motivos.append(f"Fração de bases ambíguas N elevada ({fracao_n:.4f} > {crit.max_fracao_n}).")
+        motivos.append(
+            f"Fração de bases ambíguas N elevada ({fracao_n:.4f} > {crit.max_fracao_n})."
+        )
 
     if completude < crit.min_completude:
         motivos.append(f"Completude baixa ({completude:.1f}% < {crit.min_completude:.1f}%).")
 
     if contaminacao > crit.max_contaminacao:
-        motivos.append(f"Contaminação elevada ({contaminacao:.1f}% > {crit.max_contaminacao:.1f}%).")
+        motivos.append(
+            f"Contaminação elevada ({contaminacao:.1f}% > {crit.max_contaminacao:.1f}%)."
+        )
 
     return ResultadoQCGenoma(
         genome_id=genome_id,
@@ -233,7 +237,9 @@ def avaliar_qc_genoma(
     )
 
 
-def avaliar_qc_coorte(df_genomas_meta: pd.DataFrame) -> tuple[pd.DataFrame, list[ResultadoQCGenoma]]:
+def avaliar_qc_coorte(
+    df_genomas_meta: pd.DataFrame,
+) -> tuple[pd.DataFrame, list[ResultadoQCGenoma]]:
     """Executa o QC para todos os isolados da coorte e retorna DataFrame com coluna 'aprovado'."""
     resultados: list[ResultadoQCGenoma] = []
     for row in df_genomas_meta.to_dict(orient="records"):
@@ -260,4 +266,3 @@ def avaliar_qc_coorte(df_genomas_meta: pd.DataFrame) -> tuple[pd.DataFrame, list
     if "ano" in df_genomas_meta.columns:
         df_qc["ano"] = df_genomas_meta["ano"].values
     return df_qc, resultados
-

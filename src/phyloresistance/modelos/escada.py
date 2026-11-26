@@ -77,11 +77,11 @@ class BaselineRegrasB1:
         self.taxa_com_det_: float = 0.92
 
     def fit(self, X_f1_f2: np.ndarray, y: np.ndarray) -> BaselineRegrasB1:
-        catalogo = CATALOGO_DETERMINANTES_POR_ESPECIE.get(self.especie, CATALOGO_DETERMINANTES_ECOLI)
+        catalogo = CATALOGO_DETERMINANTES_POR_ESPECIE.get(
+            self.especie, CATALOGO_DETERMINANTES_ECOLI
+        )
         determinantes_validos = {
-            d.id_atributo
-            for d in catalogo
-            if self.farmaco in d.farmacos_associados
+            d.id_atributo for d in catalogo if self.farmaco in d.farmacos_associados
         }
         self.indices_determinantes_farmaco_ = [
             idx
@@ -200,7 +200,7 @@ class ModeloArvoreCuradoB3:
     def predict_proba(self, X_f1_f2: np.ndarray) -> np.ndarray:
         if self.modelo_ is None:
             raise RuntimeError("Modelo B3 não ajustado.")
-        return self.modelo_.predict_proba(np.asarray(X_f1_f2, dtype=np.float64))
+        return np.asarray(self.modelo_.predict_proba(np.asarray(X_f1_f2, dtype=np.float64)))
 
     def predict(self, X_f1_f2: np.ndarray) -> np.ndarray:
         return (self.predict_proba(X_f1_f2)[:, 1] >= 0.5).astype(np.int32)
@@ -241,9 +241,7 @@ class PipelineCompletoB4:
         self.modelo_: xgb.XGBClassifier | lgb.LGBMClassifier | None = None
         self.nomes_atributos_finais_: list[str] = []
 
-    def _combinar_matrizes(
-        self, X_f1_f2: np.ndarray, X_f3_filtrado: sp.csr_matrix
-    ) -> np.ndarray:
+    def _combinar_matrizes(self, X_f1_f2: np.ndarray, X_f3_filtrado: sp.csr_matrix) -> np.ndarray:
         X_curado = np.asarray(X_f1_f2, dtype=np.float64)
         X_kmers = X_f3_filtrado.toarray()
         return np.hstack([X_curado, X_kmers])
@@ -306,7 +304,7 @@ class PipelineCompletoB4:
         if self.modelo_ is None:
             raise RuntimeError("PipelineCompletoB4 não ajustado.")
         X_full = self.transformar_atributos(X_f1_f2, X_f3)
-        return self.modelo_.predict_proba(X_full)
+        return np.asarray(self.modelo_.predict_proba(X_full))
 
     def predict(
         self,

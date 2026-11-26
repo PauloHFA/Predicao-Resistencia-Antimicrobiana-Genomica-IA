@@ -101,9 +101,7 @@ class FunilExclusao(BaseModel):
 class ManifestoVersaoDados(BaseModel):
     """Manifesto de proveniência, versão de bancos e hashes SHA-256 (Fase 0 e REG-13)."""
 
-    gerado_em_utc: str = Field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    gerado_em_utc: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     fonte_primaria: str = "BV-BRC / CARD / NCBI RefSeq"
     versoes_bancos: dict[str, str]
     arquivos_hashes_sha256: dict[str, str]

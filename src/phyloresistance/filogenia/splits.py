@@ -62,7 +62,9 @@ def gerar_splits_grupo_filogenetico(
     grupos_unicos = np.unique(grupos_arr)
     n_splits_efetivo = min(n_splits, len(grupos_unicos))
     if n_splits_efetivo < 2:
-        raise ValueError("São necessários pelo menos 2 grupos filogenéticos distintos para StratifiedGroupKFold.")
+        raise ValueError(
+            "São necessários pelo menos 2 grupos filogenéticos distintos para StratifiedGroupKFold."
+        )
 
     sgkf = StratifiedGroupKFold(n_splits=n_splits_efetivo, shuffle=True, random_state=seed)
     divisoes: list[DivisaoTreinoTeste] = []
@@ -214,4 +216,3 @@ def gerar_splits_aleatorios_vazamento(
             )
         )
     return divisoes
-

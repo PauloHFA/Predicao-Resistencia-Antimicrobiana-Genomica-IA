@@ -6,6 +6,7 @@ import json
 import pickle
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
@@ -275,9 +276,9 @@ def _treinar_especie_extensao(
 
         for sp_g in splits:
             tr, te = sp_g.indices_treino, sp_g.indices_teste
-            b1 = BaselineRegrasB1(farmaco=farmaco, nomes_atributos_f1_f2=nomes_f1_f2, especie=especie).fit(
-                X_f12[tr], y[tr]
-            )
+            b1 = BaselineRegrasB1(
+                farmaco=farmaco, nomes_atributos_f1_f2=nomes_f1_f2, especie=especie
+            ).fit(X_f12[tr], y[tr])
             oof_b1[te] = b1.predict_proba(X_f12[te])[:, 1]
 
             b4 = PipelineCompletoB4(nomes_f1_f2, nomes_f3, max_kmers_f3=40, seed=seed).fit(
@@ -411,9 +412,7 @@ def executar_pipeline_completo(
     ids_aprovados_qc = list(df_aprovados_qc["genome_id"].values)
 
     df_genotipos_qc = (
-        df_genotipos_verdade.set_index("genome_id")
-        .loc[ids_aprovados_qc]
-        .reset_index()
+        df_genotipos_verdade.set_index("genome_id").loc[ids_aprovados_qc].reset_index()
     )
 
     # --- ETAPA 3 e 4 (Pré-Split): Atributos Base, Distâncias Mash e Desduplicação (REG-02) ---
@@ -421,7 +420,10 @@ def executar_pipeline_completo(
         df_genotipos_qc, seed=seed
     )
     X_comb_dist = sp.hstack(
-        [sp.csr_matrix(df_f1_f2_bruto.drop(columns=["genome_id"]).to_numpy(dtype=np.float64)), X_f3_bruto]
+        [
+            sp.csr_matrix(df_f1_f2_bruto.drop(columns=["genome_id"]).to_numpy(dtype=np.float64)),
+            X_f3_bruto,
+        ]
     ).tocsr()
     matriz_dist_mash = calcular_matriz_distancia_mash(X_comb_dist, k=31)
 
@@ -431,7 +433,9 @@ def executar_pipeline_completo(
         limiar_distancia=0.0005,
     )
     ids_removidos_dedup = set(relatorio_dedup.ids_removidos)
-    funil.removidos_desduplicacao_clonal = int(df_curados["genome_id"].isin(ids_removidos_dedup).sum())
+    funil.removidos_desduplicacao_clonal = int(
+        df_curados["genome_id"].isin(ids_removidos_dedup).sum()
+    )
 
     df_meta_unico = df_aprovados_qc.iloc[indices_unicos].reset_index(drop=True)
     df_f1_f2 = df_f1_f2_bruto.iloc[indices_unicos].reset_index(drop=True)
@@ -447,7 +451,9 @@ def executar_pipeline_completo(
     df_meta_unico["cluster_filogenetico"] = clusters_filogeneticos
 
     ids_finais_validos = set(df_meta_unico["genome_id"].values)
-    df_curados_final = df_curados[df_curados["genome_id"].isin(ids_finais_validos)].reset_index(drop=True)
+    df_curados_final = df_curados[df_curados["genome_id"].isin(ids_finais_validos)].reset_index(
+        drop=True
+    )
     funil.total_aprovados_pos_qc_dedup = len(df_curados_final)
 
     caminho_rotulos = dir_proc / "curadoria_rotulos.parquet"
@@ -465,7 +471,9 @@ def executar_pipeline_completo(
     )
     df_f1_f2.to_parquet(caminho_f1_f2, index=False)
     sp.save_npz(caminho_f3, X_f3_sparse)
-    caminho_funil.write_text(json.dumps(funil.model_dump(), indent=2, ensure_ascii=False), encoding="utf-8")
+    caminho_funil.write_text(
+        json.dumps(funil.model_dump(), indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     caminho_dedup.write_text(
         json.dumps(relatorio_dedup.model_dump(), indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -476,7 +484,7 @@ def executar_pipeline_completo(
     mapa_id_para_idx = {gid: idx for idx, gid in enumerate(df_meta_unico["genome_id"].values)}
 
     registro_servico = RegistroModelosServico()
-    resultados_por_farmaco: dict[str, object] = {}
+    resultados_por_farmaco: dict[str, Any] = {}
     resultados_mic_iso: dict[str, dict[str, float | str]] = {}
 
     for farmaco in FARMACOS_PILOTO:
@@ -516,7 +524,9 @@ def executar_pipeline_completo(
             m_b0 = ClassificadorMajoritarioB0().fit(X_f12[tr], y[tr])
             oof_probs["B0_Classe_Majoritaria"][te] = m_b0.predict_proba(X_f12[te])[:, 1]
 
-            m_b1 = BaselineRegrasB1(farmaco=farmaco, nomes_atributos_f1_f2=nomes_f1_f2).fit(X_f12[tr], y[tr])
+            m_b1 = BaselineRegrasB1(farmaco=farmaco, nomes_atributos_f1_f2=nomes_f1_f2).fit(
+                X_f12[tr], y[tr]
+            )
             oof_probs["B1_Regras_CARD_AMRFinder"][te] = m_b1.predict_proba(X_f12[te])[:, 1]
 
             m_b2 = ModeloLogisticoRegularizadoB2(seed=seed).fit(X_f12[tr], y[tr])
@@ -560,7 +570,9 @@ def executar_pipeline_completo(
             m_ctrl = ModeloControleKmersCurtos(seed=seed).fit(X_k6[tr], y[tr])
             oof_probs["Controle_Kmers_Curtos_k6"][te] = m_ctrl.predict_proba(X_k6[te])[:, 1]
 
-            reg_m = RegressorMICLog2(max_kmers_f3=50, seed=seed).fit(X_f12[tr], X_f3[tr], mics_reais[tr])
+            reg_m = RegressorMICLog2(max_kmers_f3=50, seed=seed).fit(
+                X_f12[tr], X_f3[tr], mics_reais[tr]
+            )
             oof_log2_mic[te] = reg_m.predict_log2_mic(X_f12[te], X_f3[te])
 
         # Avaliação de Regressão log2(MIC) ISO 20776-2 (Fase 6)
@@ -586,9 +598,13 @@ def executar_pipeline_completo(
                 estrategia_split="grupo_filogenetico",
                 y_true=y,
                 probs=p_vec,
-                predicoes_incerteza=preds_incerteza_b4 if nome_mod == "B4_XGBoost_F1_F2_F3" else None,
+                predicoes_incerteza=preds_incerteza_b4
+                if nome_mod == "B4_XGBoost_F1_F2_F3"
+                else None,
                 clusters=grupos,
-                n_boot=n_boot if nome_mod in {"B1_Regras_CARD_AMRFinder", "B4_XGBoost_F1_F2_F3"} else 40,
+                n_boot=n_boot
+                if nome_mod in {"B1_Regras_CARD_AMRFinder", "B4_XGBoost_F1_F2_F3"}
+                else 40,
                 seed=seed,
             )
             metricas_escada[nome_mod] = res_m.model_dump()
@@ -656,9 +672,9 @@ def executar_pipeline_completo(
                 X_f3[sp_l.indices_treino],
                 y[sp_l.indices_treino],
             )
-            p_lolo = b4_lolo.predict_proba(
-                X_f12[sp_l.indices_teste], X_f3[sp_l.indices_teste]
-            )[:, 1]
+            p_lolo = b4_lolo.predict_proba(X_f12[sp_l.indices_teste], X_f3[sp_l.indices_teste])[
+                :, 1
+            ]
             y_lolo_all.append(y[sp_l.indices_teste])
             p_lolo_all.append(p_lolo)
         met_lolo = calcular_metricas_completas(
@@ -705,7 +721,7 @@ def executar_pipeline_completo(
             top_k=6,
         )
 
-        metricas_b4_obj = ResultadoMetricasModelo(**metricas_escada["B4_XGBoost_F1_F2_F3"])
+        metricas_b4_obj = ResultadoMetricasModelo(**metricas_escada["B4_XGBoost_F1_F2_F3"])  # type: ignore[arg-type]
         artefato = ArtefatoModeloFarmaco(
             especie=ESPECIE_PILOTO,
             farmaco=farmaco,
@@ -744,17 +760,25 @@ def executar_pipeline_completo(
     # --- FASE 6: Extensões (Multi-Espécie, Multi-Saída e Validação Externa NCBI Pathogen Detection) ---
     # 1) Multi-Espécie: Klebsiella pneumoniae (Fase 2) e Staphylococcus aureus (Fase 3)
     res_kpneu = _treinar_especie_extensao(
-        "Klebsiella pneumoniae", registro_servico, n_isolados_base=max(90, n_isolados_base // 3), seed=seed
+        "Klebsiella pneumoniae",
+        registro_servico,
+        n_isolados_base=max(90, n_isolados_base // 3),
+        seed=seed,
     )
     res_saureus = _treinar_especie_extensao(
-        "Staphylococcus aureus", registro_servico, n_isolados_base=max(90, n_isolados_base // 3), seed=seed
+        "Staphylococcus aureus",
+        registro_servico,
+        n_isolados_base=max(90, n_isolados_base // 3),
+        seed=seed,
     )
 
     # 2) Validação Externa Independente (NCBI Pathogen Detection AST — Critério de Aceite da Fase 6)
     regs_ext, _, df_geno_ext = gerar_coorte_externa_ncbi_pathogen(
         especie=ESPECIE_PILOTO, n_isolados=100, seed=seed + 1000
     )
-    curados_ext, _ = curar_rotulos(regs_ext, especie_alvo=ESPECIE_PILOTO, farmacos_alvo=FARMACOS_PILOTO)
+    curados_ext, _ = curar_rotulos(
+        regs_ext, especie_alvo=ESPECIE_PILOTO, farmacos_alvo=FARMACOS_PILOTO
+    )
     df_cur_ext = converter_curados_para_dataframe(curados_ext)
     df_f12_ext, X_f3_ext, _, _ = construir_matrizes_atributos_coorte(
         df_geno_ext, seed=seed + 1000, especie=ESPECIE_PILOTO
@@ -802,7 +826,9 @@ def executar_pipeline_completo(
     auprc_medio_multisaida = float(
         np.mean(
             [
-                calcular_metricas_completas("MultiSaida", "treino", Y_multi[:, j], probs_multi[:, j], n_boot=0).auprc
+                calcular_metricas_completas(
+                    "MultiSaida", "treino", Y_multi[:, j], probs_multi[:, j], n_boot=0
+                ).auprc
                 for j in range(len(FARMACOS_PILOTO))
             ]
         )
@@ -897,7 +923,7 @@ def executar_pipeline_completo(
     return registro_servico, relatorio_consolidado
 
 
-def gerar_relatorio_cientifico_markdown(rel: dict[str, object]) -> str:
+def gerar_relatorio_cientifico_markdown(rel: dict[str, Any]) -> str:
     """Gera o relatório científico final (formato Quarto / Markdown) respondendo Q1 a Q4 + Extensões Fase 6."""
     funil = rel["funil_exclusao"]  # type: ignore[index]
     dedup = rel["desduplicacao"]  # type: ignore[index]
@@ -934,11 +960,11 @@ def gerar_relatorio_cientifico_markdown(rel: dict[str, object]) -> str:
 
         m_b4 = escada["B4_XGBoost_F1_F2_F3"]
         secoes_farmacos.append(
-            f"""### Fármaco: `{farmaco}` (`{dados['versao_modelo']}`)
+            f"""### Fármaco: `{farmaco}` (`{dados["versao_modelo"]}`)
 
-- **Isolados únicos pós-QC/desduplicação**: `{dados['total_isolados']}` (Prevalência de Resistência: `{dados['prevalencia_resistencia']*100:.1f}%`)
-- **Conclusão Q1 (ML vs Baseline B1 em grupos filogenéticos não vistos)**: {comp_b4['conclusao_q1']}
-- **Regressão Quantitativa de $\\log_2(\\text{{MIC}})$ (ISO 20776-2)**: Concordância Essencial ($\\pm 1$ diluição) = `{mic_iso.get('concordancia_essencial_1_diluicao', 0.0)*100:.1f}%` | Concordância Categórica = `{mic_iso.get('concordancia_categorica', 0.0)*100:.1f}%` | RMSE $\\log_2(\\text{{MIC}})$ = `{mic_iso.get('rmse_log2_mic', 0.0):.3f}`
+- **Isolados únicos pós-QC/desduplicação**: `{dados["total_isolados"]}` (Prevalência de Resistência: `{dados["prevalencia_resistencia"] * 100:.1f}%`)
+- **Conclusão Q1 (ML vs Baseline B1 em grupos filogenéticos não vistos)**: {comp_b4["conclusao_q1"]}
+- **Regressão Quantitativa de $\\log_2(\\text{{MIC}})$ (ISO 20776-2)**: Concordância Essencial ($\\pm 1$ diluição) = `{mic_iso.get("concordancia_essencial_1_diluicao", 0.0) * 100:.1f}%` | Concordância Categórica = `{mic_iso.get("concordancia_categorica", 0.0) * 100:.1f}%` | RMSE $\\log_2(\\text{{MIC}})$ = `{mic_iso.get("rmse_log2_mic", 0.0):.3f}`
 
 #### Escada de Modelos (Validação Principal: Grupo Filogenético — REG-01, REG-04, REG-05)
 
@@ -950,25 +976,25 @@ def gerar_relatorio_cientifico_markdown(rel: dict[str, object]) -> str:
 
 | Estratégia de Validação | AUPRC | AUROC | VME | ME | Observação |
 |---|---|---|---|---|---|
-| **Grupo Filogenético (Principal)** | {gen_q2['grupo_filogenetico']['auprc']:.4f} | {gen_q2['grupo_filogenetico']['auroc']:.4f} | {gen_q2['grupo_filogenetico']['vme']:.4f} | {gen_q2['grupo_filogenetico']['me']:.4f} | Sem vazamento clonal |
-| **Leave-One-Lineage-Out (LOLO)** | {gen_q2['leave_one_lineage_out']['auprc']:.4f} | {gen_q2['leave_one_lineage_out']['auroc']:.4f} | {gen_q2['leave_one_lineage_out']['vme']:.4f} | {gen_q2['leave_one_lineage_out']['me']:.4f} | Linhagens ST inteiras inéditas |
-| **Temporal (Treino <= 2022, Teste > 2022)** | {gen_q2['temporal']['auprc']:.4f} | {gen_q2['temporal']['auroc']:.4f} | {gen_q2['temporal']['vme']:.4f} | {gen_q2['temporal']['me']:.4f} | Simula vigilância prospectiva |
-| **Geográfica (Países retidos)** | {gen_q2['geografica']['auprc']:.4f} | {gen_q2['geografica']['auroc']:.4f} | {gen_q2['geografica']['vme']:.4f} | {gen_q2['geografica']['me']:.4f} | Robustez a epidemiologia local |
-| **Aleatória (Demonstração de Vazamento B5)** | {gen_q2['demonstracao_vazamento_aleatorio_b5']['auprc']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['auroc']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['vme']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['me']:.4f} | Inflação por clones no treino e teste |
+| **Grupo Filogenético (Principal)** | {gen_q2["grupo_filogenetico"]["auprc"]:.4f} | {gen_q2["grupo_filogenetico"]["auroc"]:.4f} | {gen_q2["grupo_filogenetico"]["vme"]:.4f} | {gen_q2["grupo_filogenetico"]["me"]:.4f} | Sem vazamento clonal |
+| **Leave-One-Lineage-Out (LOLO)** | {gen_q2["leave_one_lineage_out"]["auprc"]:.4f} | {gen_q2["leave_one_lineage_out"]["auroc"]:.4f} | {gen_q2["leave_one_lineage_out"]["vme"]:.4f} | {gen_q2["leave_one_lineage_out"]["me"]:.4f} | Linhagens ST inteiras inéditas |
+| **Temporal (Treino <= 2022, Teste > 2022)** | {gen_q2["temporal"]["auprc"]:.4f} | {gen_q2["temporal"]["auroc"]:.4f} | {gen_q2["temporal"]["vme"]:.4f} | {gen_q2["temporal"]["me"]:.4f} | Simula vigilância prospectiva |
+| **Geográfica (Países retidos)** | {gen_q2["geografica"]["auprc"]:.4f} | {gen_q2["geografica"]["auroc"]:.4f} | {gen_q2["geografica"]["vme"]:.4f} | {gen_q2["geografica"]["me"]:.4f} | Robustez a epidemiologia local |
+| **Aleatória (Demonstração de Vazamento B5)** | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["auprc"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["auroc"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["vme"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["me"]:.4f} | Inflação por clones no treino e teste |
 
 #### Confiabilidade, Calibração e Abstenção Conformal (Q4 e REG-11)
 
-- **Brier Score**: `{m_b4['brier_score']:.4f}` | **ECE**: `{m_b4['ece']:.4f}`
-- **Cobertura Conformal**: `{m_b4['cobertura_conformal']*100:.1f}%` (Taxa de Abstenção em casos duvidosos: `{m_b4['taxa_abstencao']*100:.1f}%`)
-- **Redução de Erros Graves pós-abstenção**: VME cai de `{m_b4['vme']:.4f}` para `{m_b4['vme_pos_abstencao']:.4f}`, e ME cai de `{m_b4['me']:.4f}` para `{m_b4['me_pos_abstencao']:.4f}`.
+- **Brier Score**: `{m_b4["brier_score"]:.4f}` | **ECE**: `{m_b4["ece"]:.4f}`
+- **Cobertura Conformal**: `{m_b4["cobertura_conformal"] * 100:.1f}%` (Taxa de Abstenção em casos duvidosos: `{m_b4["taxa_abstencao"] * 100:.1f}%`)
+- **Redução de Erros Graves pós-abstenção**: VME cai de `{m_b4["vme"]:.4f}` para `{m_b4["vme_pos_abstencao"]:.4f}`, e ME cai de `{m_b4["me"]:.4f}` para `{m_b4["me_pos_abstencao"]:.4f}`.
 
 #### Avaliação de Explicabilidade TreeSHAP Agregada por Locus (Q3, Seção 8.2 e REG-10)
 
-- **Proporção do Top-6 presente no CARD/AMRFinderPlus**: `{xai_q3['proporcao_top_k_no_card']*100:.1f}%` ({', '.join(xai_q3['determinantes_card_recuperados'])})
-- **Candidatos novos identificados via k-mers/unitigs (F3)**: `{', '.join(xai_q3['candidatos_novos_top_k']) or 'Nenhum'}`
-- **Estabilidade entre dobras (Spearman $\\rho$)**: `{xai_q3['correlacao_estabilidade_entre_dobras']:.4f}`
-- **Concordância com GWAS controlado por estrutura populacional**: `{xai_q3['concordancia_gwas_populacional']*100:.1f}%`
-- **Teste de remoção in silico do locus principal**: queda média de probabilidade = `-{xai_q3['queda_media_probabilidade_remocao_locus']:.4f}` (Coerente: `{xai_q3['remocao_coerente']}`)
+- **Proporção do Top-6 presente no CARD/AMRFinderPlus**: `{xai_q3["proporcao_top_k_no_card"] * 100:.1f}%` ({", ".join(xai_q3["determinantes_card_recuperados"])})
+- **Candidatos novos identificados via k-mers/unitigs (F3)**: `{", ".join(xai_q3["candidatos_novos_top_k"]) or "Nenhum"}`
+- **Estabilidade entre dobras (Spearman $\\rho$)**: `{xai_q3["correlacao_estabilidade_entre_dobras"]:.4f}`
+- **Concordância com GWAS controlado por estrutura populacional**: `{xai_q3["concordancia_gwas_populacional"] * 100:.1f}%`
+- **Teste de remoção in silico do locus principal**: queda média de probabilidade = `-{xai_q3["queda_media_probabilidade_remocao_locus"]:.4f}` (Coerente: `{xai_q3["remocao_coerente"]}`)
 
 | Locus Genômico | Tipo | Status | Fonte | Importância SHAP Média | Mecanismo Associado |
 |---|---|---|---|---|---|
@@ -1002,14 +1028,14 @@ def gerar_relatorio_cientifico_markdown(rel: dict[str, object]) -> str:
 
 ## 1. Funil de Exclusão e Curadoria de Rótulos (REG-02, REG-06, REG-07)
 
-- **Registros brutos ingeridos**: `{funil['total_registros_brutos']}`
-- **Removidos por espécie fora do escopo**: `{funil['removidos_especie_fora_escopo']}`
-- **Removidos por fármaco fora do escopo**: `{funil['removidos_farmaco_fora_escopo']}`
-- **Removidos por categoria Intermediária (I)**: `{funil['removidos_intermediario']}`
-- **Removidos por conflito irreconciliável de rótulo (R vs S)**: `{funil['removidos_conflito_rotulo']}`
-- **Removidos por reprovação no QC do genoma (contigs/N50/completude)**: `{funil['removidos_qc_genoma']}`
-- **Removidos por desduplicação clonal antes do split (distância Mash <= 0.0005)**: `{funil['removidos_desduplicacao_clonal']}` (`{dedup['total_clones_removidos']}` genoma(s) colapsado(s))
-- **Total de registros fenotípicos aprovados para modelagem**: `{funil['total_aprovados_pos_qc_dedup']}`
+- **Registros brutos ingeridos**: `{funil["total_registros_brutos"]}`
+- **Removidos por espécie fora do escopo**: `{funil["removidos_especie_fora_escopo"]}`
+- **Removidos por fármaco fora do escopo**: `{funil["removidos_farmaco_fora_escopo"]}`
+- **Removidos por categoria Intermediária (I)**: `{funil["removidos_intermediario"]}`
+- **Removidos por conflito irreconciliável de rótulo (R vs S)**: `{funil["removidos_conflito_rotulo"]}`
+- **Removidos por reprovação no QC do genoma (contigs/N50/completude)**: `{funil["removidos_qc_genoma"]}`
+- **Removidos por desduplicação clonal antes do split (distância Mash <= 0.0005)**: `{funil["removidos_desduplicacao_clonal"]}` (`{dedup["total_clones_removidos"]}` genoma(s) colapsado(s))
+- **Total de registros fenotípicos aprovados para modelagem**: `{funil["total_aprovados_pos_qc_dedup"]}`
 
 ---
 

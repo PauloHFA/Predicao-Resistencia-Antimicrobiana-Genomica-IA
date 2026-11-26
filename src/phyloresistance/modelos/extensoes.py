@@ -197,4 +197,3 @@ class ModeloMultiSaidaAMR:
         lista_probs = self.modelo_.predict_proba(np.asarray(X, dtype=np.float64))
         colunas = [p[:, 1] for p in lista_probs]
         return np.column_stack(colunas)
-

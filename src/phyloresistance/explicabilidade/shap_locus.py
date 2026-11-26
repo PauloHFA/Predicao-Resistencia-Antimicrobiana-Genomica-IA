@@ -42,9 +42,7 @@ class EvidenciaGenomica(BaseModel):
     fonte: str
     contribuicao_shap: float
     status: Literal["conhecida", "candidata"]
-    nota_associacao: str = (
-        "Associação estatística ao modelo (SHAP); candidatos novos são hipóteses para validação experimental."
-    )
+    nota_associacao: str = "Associação estatística ao modelo (SHAP); candidatos novos são hipóteses para validação experimental."
 
 
 class AvaliacaoExplicabilidadeQ3(BaseModel):
@@ -181,10 +179,12 @@ def agregar_shap_por_locus(
             info_por_locus[lid] = info
         indices_por_locus[lid].append(idx)
 
-    colunas_agregadas = [
-        shap_arr[:, indices_por_locus[lid]].sum(axis=1) for lid in ordem_loci
-    ]
-    matriz_locus = np.column_stack(colunas_agregadas) if colunas_agregadas else np.zeros((shap_arr.shape[0], 0))
+    colunas_agregadas = [shap_arr[:, indices_por_locus[lid]].sum(axis=1) for lid in ordem_loci]
+    matriz_locus = (
+        np.column_stack(colunas_agregadas)
+        if colunas_agregadas
+        else np.zeros((shap_arr.shape[0], 0))
+    )
     return matriz_locus, ordem_loci, info_por_locus
 
 
@@ -279,9 +279,7 @@ def avaliar_estabilidade_explicacoes(
     if len(rankings_importancia_por_dobra) < 2:
         return 1.0
 
-    todos_loci = sorted(
-        {lid for r in rankings_importancia_por_dobra for lid in r.keys()}
-    )
+    todos_loci = sorted({lid for r in rankings_importancia_por_dobra for lid in r.keys()})
     if len(todos_loci) < 2:
         return 1.0
 
@@ -338,7 +336,9 @@ def avaliar_concordancia_gwas_populacional(
         lid = mapa_atributo_para_locus[nome].locus_id
         escore_por_locus[lid] = max(escore_por_locus.get(lid, 0.0), float(escores_gwas_attr[idx]))
 
-    loci_gwas_ordenados = sorted(escore_por_locus.keys(), key=lambda k: escore_por_locus[k], reverse=True)
+    loci_gwas_ordenados = sorted(
+        escore_por_locus.keys(), key=lambda k: escore_por_locus[k], reverse=True
+    )
     top_gwas = set(loci_gwas_ordenados[:top_k])
     top_shap = set(loci_top_shap[:top_k])
     if not top_shap:
@@ -523,10 +523,10 @@ def gerar_relatorio_html_isolado(dados_resposta: dict[str, object]) -> str:
   <div class="card">
     <h2>Identificação e Controle de Qualidade (QC)</h2>
     <p><strong>Job ID:</strong> {job_id} | <strong>Espécie:</strong> <em>{especie}</em></p>
-    <p><strong>Tamanho:</strong> {qc_dict.get('tamanho_pb', 0)} pb | <strong>Contigs:</strong> {qc_dict.get('contigs', 0)} | <strong>N50:</strong> {qc_dict.get('n50', 0)} pb | <strong>QC Aprovado:</strong> {qc_dict.get('aprovado', False)}</p>
+    <p><strong>Tamanho:</strong> {qc_dict.get("tamanho_pb", 0)} pb | <strong>Contigs:</strong> {qc_dict.get("contigs", 0)} | <strong>N50:</strong> {qc_dict.get("n50", 0)} pb | <strong>QC Aprovado:</strong> {qc_dict.get("aprovado", False)}</p>
   </div>
   <h2>Predições e Evidências Genômicas (TreeSHAP Agregado por Locus)</h2>
-  {''.join(blocos_pred)}
+  {"".join(blocos_pred)}
     <footer>
       <p><strong>Versão do Modelo:</strong> {versao_modelo} | <strong>Versões dos Bancos:</strong> {versoes_bancos}</p>
       <p>Nota científica (REG-10): Contribuições SHAP refletem associação estatística ao modelo preditivo, não causalidade biológica direta.</p>
@@ -635,10 +635,7 @@ def gerar_relatorio_pdf_isolado(dados_resposta: dict[str, object]) -> bytes:
 
     buffer.extend(
         (
-            f"trailer\n<< /Size {len(objetos) + 1} /Root 1 0 R >>\n"
-            f"startxref\n{xref_pos}\n%%EOF\n"
+            f"trailer\n<< /Size {len(objetos) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n"
         ).encode("latin-1")
     )
     return bytes(buffer)
-
-

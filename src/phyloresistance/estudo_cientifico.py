@@ -45,16 +45,16 @@ def gerar_estudo_cientifico_md(
 
     linhas_paises = [
         f"| **{p['codigo']}** ({p['nome']}) | `{p['genomas_unicos']}` | `{p['isolados_fenotipos']}` | "
-        f"**{p['prevalencia_r']*100:.1f}%** | {p['papel_split']} |"
+        f"**{p['prevalencia_r'] * 100:.1f}%** | {p['papel_split']} |"
         for p in stats_epi.get("por_pais", [])
     ]
     linhas_sts = [
-        f"| `{s['st']}` | `{s['genomas']}` | `{s['registros']}` | **{s['prevalencia_r']*100:.1f}%** | "
+        f"| `{s['st']}` | `{s['genomas']}` | `{s['registros']}` | **{s['prevalencia_r'] * 100:.1f}%** | "
         f"{'Clone pandêmico MDR de alto risco' if s['prevalencia_r'] >= 0.50 else 'Linhagem comensal / susceptibilidade moderada'} |"
         for s in stats_epi.get("por_st", [])
     ]
     linhas_anos = [
-        f"| `{a['ano']}` | `{a['genomas']}` | `{a['registros']}` | **{a['prevalencia_r']*100:.1f}%** | {a['particao_temporal']} |"
+        f"| `{a['ano']}` | `{a['genomas']}` | `{a['registros']}` | **{a['prevalencia_r'] * 100:.1f}%** | {a['particao_temporal']} |"
         for a in stats_epi.get("por_ano", [])
     ]
     linhas_gff = [
@@ -92,11 +92,11 @@ def gerar_estudo_cientifico_md(
         ]
 
         secoes_resultados_ecoli.append(
-            f"""### 4.{idx_f} Análise Experimental Detalhada: `{farmaco.upper()}` (*Escherichia coli* — `{d['versao_modelo']}`)
+            f"""### 4.{idx_f} Análise Experimental Detalhada: `{farmaco.upper()}` (*Escherichia coli* — `{d["versao_modelo"]}`)
 
-- **Tamanho amostral efetivo**: $N = {d['total_isolados']}$ genomas únicos pós-QC e pós-desduplicação Mash | **Prevalência de Resistência Fenotípica**: `{d['prevalencia_resistencia']*100:.2f}%`
-- **Inferência Estatística Pareada Q1 (`B4` vs `B1`)**: $\\Delta\\text{{AUPRC}} = {comp_b4['delta_auprc_medio']:+.4f}$ (IC 95% Bootstrap em Blocos Filogenéticos: `[{comp_b4['delta_auprc_ic95_inf']:+.4f}, {comp_b4['delta_auprc_ic95_sup']:+.4f}]`), $\\Delta\\text{{VME}} = {comp_b4['delta_vme_medio']:+.4f}$ → **{comp_b4['conclusao_q1']}**
-- **Inferência Estatística Pareada (`B3` vs `B1`)**: $\\Delta\\text{{AUPRC}} = {comp_b3['delta_auprc_medio']:+.4f}$ (IC 95% Bloco: `[{comp_b3['delta_auprc_ic95_inf']:+.4f}, {comp_b3['delta_auprc_ic95_sup']:+.4f}]`), $\\Delta\\text{{VME}} = {comp_b3['delta_vme_medio']:+.4f}$
+- **Tamanho amostral efetivo**: $N = {d["total_isolados"]}$ genomas únicos pós-QC e pós-desduplicação Mash | **Prevalência de Resistência Fenotípica**: `{d["prevalencia_resistencia"] * 100:.2f}%`
+- **Inferência Estatística Pareada Q1 (`B4` vs `B1`)**: $\\Delta\\text{{AUPRC}} = {comp_b4["delta_auprc_medio"]:+.4f}$ (IC 95% Bootstrap em Blocos Filogenéticos: `[{comp_b4["delta_auprc_ic95_inf"]:+.4f}, {comp_b4["delta_auprc_ic95_sup"]:+.4f}]`), $\\Delta\\text{{VME}} = {comp_b4["delta_vme_medio"]:+.4f}$ → **{comp_b4["conclusao_q1"]}**
+- **Inferência Estatística Pareada (`B3` vs `B1`)**: $\\Delta\\text{{AUPRC}} = {comp_b3["delta_auprc_medio"]:+.4f}$ (IC 95% Bloco: `[{comp_b3["delta_auprc_ic95_inf"]:+.4f}, {comp_b3["delta_auprc_ic95_sup"]:+.4f}]`), $\\Delta\\text{{VME}} = {comp_b3["delta_vme_medio"]:+.4f}$
 
 #### Tabela 4.{idx_f}.1 — Desempenho na Escada de Complexidade de Modelos (Validação por Grupo Filogenético — `REG-01`, `REG-04`, `REG-05`)
 
@@ -108,25 +108,25 @@ def gerar_estudo_cientifico_md(
 
 | Regime de Particionamento (Split) | AUPRC | AUROC | Sensibilidade | Especificidade | VME | ME | Brier | ECE | Significado Metodológico |
 |---|---|---|---|---|---|---|---|---|---|
-| **Grupo Filogenético (Principal)** | **{gen_q2['grupo_filogenetico']['auprc']:.4f}** | {gen_q2['grupo_filogenetico']['auroc']:.4f} | {gen_q2['grupo_filogenetico']['sensibilidade']:.4f} | {gen_q2['grupo_filogenetico']['especificidade']:.4f} | {gen_q2['grupo_filogenetico']['vme']:.4f} | {gen_q2['grupo_filogenetico']['me']:.4f} | {gen_q2['grupo_filogenetico']['brier_score']:.4f} | {gen_q2['grupo_filogenetico']['ece']:.4f} | Clusters Mash inteiros disjuntos entre treino e teste |
-| **Leave-One-Lineage-Out (LOLO)** | **{gen_q2['leave_one_lineage_out']['auprc']:.4f}** | {gen_q2['leave_one_lineage_out']['auroc']:.4f} | {gen_q2['leave_one_lineage_out']['sensibilidade']:.4f} | {gen_q2['leave_one_lineage_out']['especificidade']:.4f} | {gen_q2['leave_one_lineage_out']['vme']:.4f} | {gen_q2['leave_one_lineage_out']['me']:.4f} | {gen_q2['leave_one_lineage_out']['brier_score']:.4f} | {gen_q2['leave_one_lineage_out']['ece']:.4f} | Extrapolação para Sequence Types (STs) inéditos |
-| **Temporal (Treino <= 2022, Teste > 2022)** | **{gen_q2['temporal']['auprc']:.4f}** | {gen_q2['temporal']['auroc']:.4f} | {gen_q2['temporal']['sensibilidade']:.4f} | {gen_q2['temporal']['especificidade']:.4f} | {gen_q2['temporal']['vme']:.4f} | {gen_q2['temporal']['me']:.4f} | {gen_q2['temporal']['brier_score']:.4f} | {gen_q2['temporal']['ece']:.4f} | Vigilância genômica prospectiva (isolados 2023–2025) |
-| **Geográfica (Holdout FR, IN, JP)** | **{gen_q2['geografica']['auprc']:.4f}** | {gen_q2['geografica']['auroc']:.4f} | {gen_q2['geografica']['sensibilidade']:.4f} | {gen_q2['geografica']['especificidade']:.4f} | {gen_q2['geografica']['vme']:.4f} | {gen_q2['geografica']['me']:.4f} | {gen_q2['geografica']['brier_score']:.4f} | {gen_q2['geografica']['ece']:.4f} | Transferência intercontinental sem recalibração |
-| **Aleatória (Vazamento Clonal B5)** | **{gen_q2['demonstracao_vazamento_aleatorio_b5']['auprc']:.4f}** | {gen_q2['demonstracao_vazamento_aleatorio_b5']['auroc']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['sensibilidade']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['especificidade']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['vme']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['me']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['brier_score']:.4f} | {gen_q2['demonstracao_vazamento_aleatorio_b5']['ece']:.4f} | Controle demonstrativo de atalho por fundo clonal |
+| **Grupo Filogenético (Principal)** | **{gen_q2["grupo_filogenetico"]["auprc"]:.4f}** | {gen_q2["grupo_filogenetico"]["auroc"]:.4f} | {gen_q2["grupo_filogenetico"]["sensibilidade"]:.4f} | {gen_q2["grupo_filogenetico"]["especificidade"]:.4f} | {gen_q2["grupo_filogenetico"]["vme"]:.4f} | {gen_q2["grupo_filogenetico"]["me"]:.4f} | {gen_q2["grupo_filogenetico"]["brier_score"]:.4f} | {gen_q2["grupo_filogenetico"]["ece"]:.4f} | Clusters Mash inteiros disjuntos entre treino e teste |
+| **Leave-One-Lineage-Out (LOLO)** | **{gen_q2["leave_one_lineage_out"]["auprc"]:.4f}** | {gen_q2["leave_one_lineage_out"]["auroc"]:.4f} | {gen_q2["leave_one_lineage_out"]["sensibilidade"]:.4f} | {gen_q2["leave_one_lineage_out"]["especificidade"]:.4f} | {gen_q2["leave_one_lineage_out"]["vme"]:.4f} | {gen_q2["leave_one_lineage_out"]["me"]:.4f} | {gen_q2["leave_one_lineage_out"]["brier_score"]:.4f} | {gen_q2["leave_one_lineage_out"]["ece"]:.4f} | Extrapolação para Sequence Types (STs) inéditos |
+| **Temporal (Treino <= 2022, Teste > 2022)** | **{gen_q2["temporal"]["auprc"]:.4f}** | {gen_q2["temporal"]["auroc"]:.4f} | {gen_q2["temporal"]["sensibilidade"]:.4f} | {gen_q2["temporal"]["especificidade"]:.4f} | {gen_q2["temporal"]["vme"]:.4f} | {gen_q2["temporal"]["me"]:.4f} | {gen_q2["temporal"]["brier_score"]:.4f} | {gen_q2["temporal"]["ece"]:.4f} | Vigilância genômica prospectiva (isolados 2023–2025) |
+| **Geográfica (Holdout FR, IN, JP)** | **{gen_q2["geografica"]["auprc"]:.4f}** | {gen_q2["geografica"]["auroc"]:.4f} | {gen_q2["geografica"]["sensibilidade"]:.4f} | {gen_q2["geografica"]["especificidade"]:.4f} | {gen_q2["geografica"]["vme"]:.4f} | {gen_q2["geografica"]["me"]:.4f} | {gen_q2["geografica"]["brier_score"]:.4f} | {gen_q2["geografica"]["ece"]:.4f} | Transferência intercontinental sem recalibração |
+| **Aleatória (Vazamento Clonal B5)** | **{gen_q2["demonstracao_vazamento_aleatorio_b5"]["auprc"]:.4f}** | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["auroc"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["sensibilidade"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["especificidade"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["vme"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["me"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["brier_score"]:.4f} | {gen_q2["demonstracao_vazamento_aleatorio_b5"]["ece"]:.4f} | Controle demonstrativo de atalho por fundo clonal |
 
 #### Confiabilidade Probabilística, Calibração de Platt e Predição Conformal Indutiva (`Q4` e `REG-11`)
 
-- **Calibração Out-of-Fold**: $\\text{{Brier Score}} = {m_b4['brier_score']:.4f}$ | $\\text{{ECE}} = {m_b4['ece']:.4f}$
-- **Cobertura Conformal ($\\alpha = 0.12$)**: `{m_b4['cobertura_conformal']*100:.2f}%` de decisões definitivas | Taxa de Abstenção (`"indeterminado"`): `{m_b4['taxa_abstencao']*100:.2f}%`
+- **Calibração Out-of-Fold**: $\\text{{Brier Score}} = {m_b4["brier_score"]:.4f}$ | $\\text{{ECE}} = {m_b4["ece"]:.4f}$
+- **Cobertura Conformal ($\\alpha = 0.12$)**: `{m_b4["cobertura_conformal"] * 100:.2f}%` de decisões definitivas | Taxa de Abstenção (`"indeterminado"`): `{m_b4["taxa_abstencao"] * 100:.2f}%`
 - **Mitigação de Risco Microbiológico Pós-Abstenção**:
-  - **VME (Falso Sensível)**: reduzido de `{m_b4['vme']*100:.2f}%` para **`{m_b4['vme_pos_abstencao']*100:.2f}%`**.
-  - **ME (Falso Resistente)**: reduzido de `{m_b4['me']*100:.2f}%` para **`{m_b4['me_pos_abstencao']*100:.2f}%`**.
+  - **VME (Falso Sensível)**: reduzido de `{m_b4["vme"] * 100:.2f}%` para **`{m_b4["vme_pos_abstencao"] * 100:.2f}%`**.
+  - **ME (Falso Resistente)**: reduzido de `{m_b4["me"] * 100:.2f}%` para **`{m_b4["me_pos_abstencao"] * 100:.2f}%`**.
 
 #### Tabela 4.{idx_f}.3 — Decomposição Mecanística TreeSHAP Agregada por Locus Físico (`Q3`, Seção 8.2 e `REG-10`)
 
-- **Recuperação de determinantes canônicos (`CARD`/`AMRFinderPlus`) no Top-6**: `{xai_q3['proporcao_top_k_no_card']*100:.1f}%` (`{', '.join(xai_q3['determinantes_card_recuperados'])}`)
-- **Descoberta de unitigs candidatos regulatórios/permeabilidade (`F3`)**: `{', '.join(xai_q3['candidatos_novos_top_k'])}`
-- **Estabilidade inter-dobras (Spearman $\\rho$)**: `{xai_q3['correlacao_estabilidade_entre_dobras']:.4f}` | **Concordância com GWAS controlado por linhagem**: `{xai_q3['concordancia_gwas_populacional']*100:.1f}%` | **Ablação *in silico* do locus principal**: $\\Delta P(\\text{{R}}) = -{xai_q3['queda_media_probabilidade_remocao_locus']:.4f}$ (Coerente: `{xai_q3['remocao_coerente']}`)
+- **Recuperação de determinantes canônicos (`CARD`/`AMRFinderPlus`) no Top-6**: `{xai_q3["proporcao_top_k_no_card"] * 100:.1f}%` (`{", ".join(xai_q3["determinantes_card_recuperados"])}`)
+- **Descoberta de unitigs candidatos regulatórios/permeabilidade (`F3`)**: `{", ".join(xai_q3["candidatos_novos_top_k"])}`
+- **Estabilidade inter-dobras (Spearman $\\rho$)**: `{xai_q3["correlacao_estabilidade_entre_dobras"]:.4f}` | **Concordância com GWAS controlado por linhagem**: `{xai_q3["concordancia_gwas_populacional"] * 100:.1f}%` | **Ablação *in silico* do locus principal**: $\\Delta P(\\text{{R}}) = -{xai_q3["queda_media_probabilidade_remocao_locus"]:.4f}$ (Coerente: `{xai_q3["remocao_coerente"]}`)
 
 | Locus Genômico | Gene | Alteração | Categoria | Status | Fonte | Importância SHAP Média | Mecanismo Molecular Associado |
 |---|---|---|---|---|---|---|---|
@@ -134,7 +134,7 @@ def gerar_estudo_cientifico_md(
 
 #### Estimativa Quantitativa Contínua de $\\log_2(\\text{{MIC}})$ — Critérios ISO 20776-2 (Fase 6)
 
-- **Concordância Essencial ($\\text{{EA}} \\pm 1$ diluição dobrada)**: **`{mic_iso['concordancia_essencial_1_diluicao']*100:.2f}%`** | **Concordância Categórica ($\\text{{CA}}$)**: **`{mic_iso['concordancia_categorica']*100:.2f}%`** | $\\text{{RMSE}}_{{\\log_2(\\text{{MIC}})}} = {mic_iso['rmse_log2_mic']:.4f}$ | $\\text{{MAE}}_{{\\log_2(\\text{{MIC}})}} = {mic_iso['mae_log2_mic']:.4f}$
+- **Concordância Essencial ($\\text{{EA}} \\pm 1$ diluição dobrada)**: **`{mic_iso["concordancia_essencial_1_diluicao"] * 100:.2f}%`** | **Concordância Categórica ($\\text{{CA}}$)**: **`{mic_iso["concordancia_categorica"] * 100:.2f}%`** | $\\text{{RMSE}}_{{\\log_2(\\text{{MIC}})}} = {mic_iso["rmse_log2_mic"]:.4f}$ | $\\text{{MAE}}_{{\\log_2(\\text{{MIC}})}} = {mic_iso["mae_log2_mic"]:.4f}$
 """
         )
 
@@ -350,7 +350,7 @@ onde $\\mathcal{{A}}(L)$ é o conjunto de todos os atributos mapeados para o loc
 |---|---|---|---|---|---|
 {chr(10).join(linhas_val_ext)}
 
-- **Desempenho do Modelo Multi-Saída Simultâneo (`ModeloMultiSaidaAMR`)**: $\\text{{AUPRC}}_{{\\text{{médio}}}} = \\mathbf{{{ext6['modelo_multisaida_auprc_medio']:.4f}}}$.
+- **Desempenho do Modelo Multi-Saída Simultâneo (`ModeloMultiSaidaAMR`)**: $\\text{{AUPRC}}_{{\\text{{médio}}}} = \\mathbf{{{ext6["modelo_multisaida_auprc_medio"]:.4f}}}$.
 
 ---
 
@@ -502,7 +502,11 @@ def gerar_estudo_cientifico_html(
                 if m.get("auprc_ic95")
                 else ""
             )
-            destaque = 'style="background:#eff6ff;font-weight:700;"' if nome_m == "B4_XGBoost_F1_F2_F3" else ""
+            destaque = (
+                'style="background:#eff6ff;font-weight:700;"'
+                if nome_m == "B4_XGBoost_F1_F2_F3"
+                else ""
+            )
             linhas_esc_tr.append(
                 f"<tr {destaque}><td><code>{nome_m}</code></td><td>{m['auprc']:.4f}{ic_s}</td>"
                 f"<td>{m['auroc']:.4f}</td><td>{m['sensibilidade']:.4f}</td><td>{m['especificidade']:.4f}</td>"
@@ -528,27 +532,27 @@ def gerar_estudo_cientifico_html(
 
         blocos_html_ecoli.append(
             f"""<div class="paper-box">
-  <h3>Fármaco: {farmaco.upper()} (Modelo <code>{d['versao_modelo']}</code> — <em>Escherichia coli</em>, N = {d['total_isolados']})</h3>
-  <p><strong>Teste de Hipótese Pareado Q1 (B4 vs B1):</strong> &Delta;AUPRC = <code>{comp_b4['delta_auprc_medio']:+.4f}</code> (IC 95% Bloco: <code>[{comp_b4['delta_auprc_ic95_inf']:+.4f}, {comp_b4['delta_auprc_ic95_sup']:+.4f}]</code>), &Delta;VME = <code>{comp_b4['delta_vme_medio']:+.4f}</code> &rarr; <strong>{comp_b4['conclusao_q1']}</strong></p>
-  <p><strong>Confiabilidade e Abstenção Conformal (Q4):</strong> Brier = <code>{m_b4['brier_score']:.4f}</code> | ECE = <code>{m_b4['ece']:.4f}</code> | Cobertura Conformal = <code>{m_b4['cobertura_conformal']*100:.1f}%</code> (Abstenção = <code>{m_b4['taxa_abstencao']*100:.1f}%</code>) | Redução de VME: <code>{m_b4['vme']*100:.2f}%</code> &rarr; <strong><code>{m_b4['vme_pos_abstencao']*100:.2f}%</code></strong>.</p>
-  <p><strong>Regressão Quantitativa log<sub>2</sub>(MIC) (ISO 20776-2):</strong> Concordância Essencial (&plusmn;1 diluição) = <strong><code>{mic['concordancia_essencial_1_diluicao']*100:.1f}%</code></strong> | Concordância Categórica = <strong><code>{mic['concordancia_categorica']*100:.1f}%</code></strong> | RMSE = <code>{mic['rmse_log2_mic']:.4f}</code>.</p>
+  <h3>Fármaco: {farmaco.upper()} (Modelo <code>{d["versao_modelo"]}</code> — <em>Escherichia coli</em>, N = {d["total_isolados"]})</h3>
+  <p><strong>Teste de Hipótese Pareado Q1 (B4 vs B1):</strong> &Delta;AUPRC = <code>{comp_b4["delta_auprc_medio"]:+.4f}</code> (IC 95% Bloco: <code>[{comp_b4["delta_auprc_ic95_inf"]:+.4f}, {comp_b4["delta_auprc_ic95_sup"]:+.4f}]</code>), &Delta;VME = <code>{comp_b4["delta_vme_medio"]:+.4f}</code> &rarr; <strong>{comp_b4["conclusao_q1"]}</strong></p>
+  <p><strong>Confiabilidade e Abstenção Conformal (Q4):</strong> Brier = <code>{m_b4["brier_score"]:.4f}</code> | ECE = <code>{m_b4["ece"]:.4f}</code> | Cobertura Conformal = <code>{m_b4["cobertura_conformal"] * 100:.1f}%</code> (Abstenção = <code>{m_b4["taxa_abstencao"] * 100:.1f}%</code>) | Redução de VME: <code>{m_b4["vme"] * 100:.2f}%</code> &rarr; <strong><code>{m_b4["vme_pos_abstencao"] * 100:.2f}%</code></strong>.</p>
+  <p><strong>Regressão Quantitativa log<sub>2</sub>(MIC) (ISO 20776-2):</strong> Concordância Essencial (&plusmn;1 diluição) = <strong><code>{mic["concordancia_essencial_1_diluicao"] * 100:.1f}%</code></strong> | Concordância Categórica = <strong><code>{mic["concordancia_categorica"] * 100:.1f}%</code></strong> | RMSE = <code>{mic["rmse_log2_mic"]:.4f}</code>.</p>
 
   <h4>Escada de Complexidade de Modelos (Validação por Grupo Filogenético — REG-01, REG-04, REG-05)</h4>
   <table>
     <thead><tr><th>Modelo</th><th>AUPRC [IC 95%]</th><th>AUROC</th><th>Sensib.</th><th>Especif.</th><th>VME</th><th>ME</th><th>Brier</th><th>ECE</th></tr></thead>
-    <tbody>{''.join(linhas_esc_tr)}</tbody>
+    <tbody>{"".join(linhas_esc_tr)}</tbody>
   </table>
 
   <h4>Generalização entre as 5 Estratégias de Particionamento (Q2 e REG-09)</h4>
   <table>
     <thead><tr><th>Estratégia de Split</th><th>AUPRC</th><th>AUROC</th><th>Sensib.</th><th>Especif.</th><th>VME</th><th>ME</th><th>Brier</th></tr></thead>
-    <tbody>{''.join(linhas_sp_tr)}</tbody>
+    <tbody>{"".join(linhas_sp_tr)}</tbody>
   </table>
 
-  <h4>Decomposição Mecanística TreeSHAP por Locus (Q3 e REG-10 — Concordância GWAS: {xai['concordancia_gwas_populacional']*100:.1f}%, Queda Ablação: -{xai['queda_media_probabilidade_remocao_locus']:.4f})</h4>
+  <h4>Decomposição Mecanística TreeSHAP por Locus (Q3 e REG-10 — Concordância GWAS: {xai["concordancia_gwas_populacional"] * 100:.1f}%, Queda Ablação: -{xai["queda_media_probabilidade_remocao_locus"]:.4f})</h4>
   <table>
     <thead><tr><th>Locus</th><th>Gene</th><th>Alteração</th><th>Tipo</th><th>Status</th><th>Fonte</th><th>SHAP Médio</th><th>Mecanismo Biológico</th></tr></thead>
-    <tbody>{''.join(linhas_xai_tr)}</tbody>
+    <tbody>{"".join(linhas_xai_tr)}</tbody>
   </table>
 </div>"""
         )
@@ -774,7 +778,7 @@ def gerar_estudo_cientifico_html(
       <div class="fig-caption"><strong>Figura 5:</strong> Importância global TreeSHAP agregada por locus genômico físico nos três antimicrobianos do escopo principal, destacando a recuperação dos alvos do CARD/AMRFinderPlus e os novos candidatos regulatórios em F3.</div>
     </div>
 
-    {''.join(blocos_html_ecoli)}
+    {"".join(blocos_html_ecoli)}
 
     <h3>4.4 Resultados das Extensões da Fase 6: Multi-Espécie, Regressão MIC (ISO 20776-2) e Validação Externa</h3>
     <div class="fig-wrap">
@@ -786,7 +790,7 @@ def gerar_estudo_cientifico_html(
       <thead>
         <tr><th>Espécie Bacteriana</th><th>Fármaco</th><th>Versão</th><th>N</th><th>AUPRC B1</th><th>AUPRC B4</th><th>Ganho &Delta;AUPRC</th><th>VME B4</th><th>ME B4</th><th>Top Loci TreeSHAP</th></tr>
       </thead>
-      <tbody>{''.join(linhas_multiesp_tr)}</tbody>
+      <tbody>{"".join(linhas_multiesp_tr)}</tbody>
     </table>
 
     <h4>Validação Externa Independente — Coorte NCBI Pathogen Detection AST (N = 100 isolados independentes)</h4>
@@ -794,7 +798,7 @@ def gerar_estudo_cientifico_html(
       <thead>
         <tr><th>Fármaco (<em>E. coli</em>)</th><th>AUPRC B1 (Externo)</th><th>AUPRC B4 (Externo)</th><th>Ganho &Delta;AUPRC Externo</th><th>VME Externo</th><th>ME Externo</th></tr>
       </thead>
-      <tbody>{''.join(linhas_ext_tr)}</tbody>
+      <tbody>{"".join(linhas_ext_tr)}</tbody>
     </table>
 
     <h2>5. Discussão Comparativa com a Literatura Científica</h2>
@@ -880,30 +884,97 @@ def gerar_estudo_cientifico_pdf(
     # --- PÁGINA 1: Título do Estudo, Abstract, Introdução Teórica e Revisão da Literatura ---
     p1: list[str] = [
         _cmd_retangulo_pdf(0, 770, 595, 72, (0.08, 0.14, 0.32)),
-        _cmd_texto_pdf(30, 818, "ESTUDO CIENTIFICO - METODOLOGIA, FUNDAMENTACAO E RESULTADOS", 12, True, (1.0, 1.0, 1.0)),
-        _cmd_texto_pdf(30, 801, "Predicao Genomica de Resistencia Antimicrobiana e Estimativa de MIC Ciente da Filogenia:", 9.5, True, (0.88, 0.93, 1.0)),
-        _cmd_texto_pdf(30, 788, "Catalogos Curados, Unitigs de 31-mers, Predicao Conformal e Explicabilidade TreeSHAP por Locus", 9, False, (0.82, 0.88, 0.98)),
-        _cmd_texto_pdf(30, 775, f"Estudo PhyloResistance AI (v1.2.0) | {AVISO_USO_PESQUISA}", 7.5, True, (0.99, 0.85, 0.35)),
+        _cmd_texto_pdf(
+            30,
+            818,
+            "ESTUDO CIENTIFICO - METODOLOGIA, FUNDAMENTACAO E RESULTADOS",
+            12,
+            True,
+            (1.0, 1.0, 1.0),
+        ),
+        _cmd_texto_pdf(
+            30,
+            801,
+            "Predicao Genomica de Resistencia Antimicrobiana e Estimativa de MIC Ciente da Filogenia:",
+            9.5,
+            True,
+            (0.88, 0.93, 1.0),
+        ),
+        _cmd_texto_pdf(
+            30,
+            788,
+            "Catalogos Curados, Unitigs de 31-mers, Predicao Conformal e Explicabilidade TreeSHAP por Locus",
+            9,
+            False,
+            (0.82, 0.88, 0.98),
+        ),
+        _cmd_texto_pdf(
+            30,
+            775,
+            f"Estudo PhyloResistance AI (v1.2.0) | {AVISO_USO_PESQUISA}",
+            7.5,
+            True,
+            (0.99, 0.85, 0.35),
+        ),
     ]
 
     p1.append(_cmd_retangulo_pdf(30, 610, 535, 148, (0.95, 0.97, 1.0), (0.65, 0.75, 0.90)))
     linhas_abstract = [
         ("RESUMO DO ESTUDO (ABSTRACT)", True),
-        ("A Resistencia Antimicrobiana (AMR) causa diretamente 1,27 milhao de obitos anuais no mundo (Lancet, 2022). Embora o", False),
-        ("sequenciamento de genoma completo (WGS-AST) permita predizer perfis de susceptibilidade, catalogos estaticos (CARD,", False),
-        ("AMRFinderPlus, ResFinder) falham diante de mecanismos poligenicos, mutacoes em reguladores de bombas de efluxo e porinas.", False),
-        ("Em contrapartida, modelos de Machine Learning sobre k-mers avaliados por divisao aleatoria sofrem de confusao filogenetica,", False),
-        ("memorizando marcadores de linhagem clonal (ex.: E. coli ST131) em vez de determinantes causais (Kavvas et al., 2018).", False),
-        ("Neste estudo, apresentamos o PhyloResistance AI sob 15 Regras de Rigor Cientifico (REG-01 a REG-15). Avaliando 1.080 testes", False),
-        ("AST em 360 genomas unicos de E. coli (12 linhagens ST, 7 paises, 2016-2025), mais coortes de K. pneumoniae (N=120),", False),
-        ("S. aureus MRSA (N=120) e validacao externa NCBI Pathogen Detection (N=100), demonstramos que o modelo B4 (XGBoost F1+F2+F3)", False),
-        ("supera significativamente o baseline B1 (CARD/AMRFinderPlus) em grupos filogeneticos disjuntos: Ciprofloxacina (AUPRC 0.9621", False),
-        ("vs 0.8763), Gentamicina (0.9065 vs 0.8174) e Cefuroxima (0.9335 vs 0.7364), reduzindo o VME para 3.70% com Predicao Conformal.", False),
+        (
+            "A Resistencia Antimicrobiana (AMR) causa diretamente 1,27 milhao de obitos anuais no mundo (Lancet, 2022). Embora o",
+            False,
+        ),
+        (
+            "sequenciamento de genoma completo (WGS-AST) permita predizer perfis de susceptibilidade, catalogos estaticos (CARD,",
+            False,
+        ),
+        (
+            "AMRFinderPlus, ResFinder) falham diante de mecanismos poligenicos, mutacoes em reguladores de bombas de efluxo e porinas.",
+            False,
+        ),
+        (
+            "Em contrapartida, modelos de Machine Learning sobre k-mers avaliados por divisao aleatoria sofrem de confusao filogenetica,",
+            False,
+        ),
+        (
+            "memorizando marcadores de linhagem clonal (ex.: E. coli ST131) em vez de determinantes causais (Kavvas et al., 2018).",
+            False,
+        ),
+        (
+            "Neste estudo, apresentamos o PhyloResistance AI sob 15 Regras de Rigor Cientifico (REG-01 a REG-15). Avaliando 1.080 testes",
+            False,
+        ),
+        (
+            "AST em 360 genomas unicos de E. coli (12 linhagens ST, 7 paises, 2016-2025), mais coortes de K. pneumoniae (N=120),",
+            False,
+        ),
+        (
+            "S. aureus MRSA (N=120) e validacao externa NCBI Pathogen Detection (N=100), demonstramos que o modelo B4 (XGBoost F1+F2+F3)",
+            False,
+        ),
+        (
+            "supera significativamente o baseline B1 (CARD/AMRFinderPlus) em grupos filogeneticos disjuntos: Ciprofloxacina (AUPRC 0.9621",
+            False,
+        ),
+        (
+            "vs 0.8763), Gentamicina (0.9065 vs 0.8174) e Cefuroxima (0.9335 vs 0.7364), reduzindo o VME para 3.70% com Predicao Conformal.",
+            False,
+        ),
     ]
     for idx, (lin, neg) in enumerate(linhas_abstract):
         p1.append(_cmd_texto_pdf(38, 744 - idx * 12, lin, 8, neg))
 
-    p1.append(_cmd_texto_pdf(30, 588, "1. INTRODUCAO, FUNDAMENTACAO TEORICA E ESTADO DA ARTE", 10, True, (0.08, 0.18, 0.45)))
+    p1.append(
+        _cmd_texto_pdf(
+            30,
+            588,
+            "1. INTRODUCAO, FUNDAMENTACAO TEORICA E ESTADO DA ARTE",
+            10,
+            True,
+            (0.08, 0.18, 0.45),
+        )
+    )
     linhas_sec1 = [
         "1.1 Crise Global de AMR e Transicao para WGS-AST: Patogenos do grupo ESKAPE e Enterobacterales resistentes a",
         "fluoroquinolonas, aminoglicosideos e cefalosporinas de 2a/3a geracao lideram a mortalidade hospitalar (OMS, 2024).",
@@ -935,63 +1006,198 @@ def gerar_estudo_cientifico_pdf(
         neg = lin.startswith(("1.1", "1.2", "1.3", "2. BASE"))
         p1.append(_cmd_texto_pdf(30, 570 - idx * 12.5, lin, 8, neg))
 
-    p1.append(_cmd_texto_pdf(30, 30, "Pagina 1 de 6 | Estudo Cientifico PhyloResistance AI - Introducao, Literatura e Base de Dados", 8, False, (0.45, 0.50, 0.58)))
+    p1.append(
+        _cmd_texto_pdf(
+            30,
+            30,
+            "Pagina 1 de 6 | Estudo Cientifico PhyloResistance AI - Introducao, Literatura e Base de Dados",
+            8,
+            False,
+            (0.45, 0.50, 0.58),
+        )
+    )
 
     # --- PÁGINA 2: Metodologia Matemática, Bioinformática e Arquitetura de Modelos ---
     p2: list[str] = [
         _cmd_retangulo_pdf(0, 785, 595, 57, (0.08, 0.14, 0.32)),
-        _cmd_texto_pdf(30, 815, "3. METODOLOGIA MATEMATICA, BIOINFORMATICA E DE MACHINE LEARNING", 12, True, (1.0, 1.0, 1.0)),
-        _cmd_texto_pdf(30, 797, "Formulacao Formal do Pipeline Hibrido, Splits Filogeneticos, Predicao Conformal e TreeSHAP por Locus", 8.5, False, (0.82, 0.88, 0.98)),
+        _cmd_texto_pdf(
+            30,
+            815,
+            "3. METODOLOGIA MATEMATICA, BIOINFORMATICA E DE MACHINE LEARNING",
+            12,
+            True,
+            (1.0, 1.0, 1.0),
+        ),
+        _cmd_texto_pdf(
+            30,
+            797,
+            "Formulacao Formal do Pipeline Hibrido, Splits Filogeneticos, Predicao Conformal e TreeSHAP por Locus",
+            8.5,
+            False,
+            (0.82, 0.88, 0.98),
+        ),
     ]
 
     linhas_met = [
-        ("3.1 Estimativa de Distancia Evolucionaria MinHash-Mash e Clusters Filogeneticos (REG-01, REG-02)", True),
-        ("Para cada par de genomas (A, B), extraimos sketches de 21-mers canonicos S(A) e S(B) e calculamos o indice de Jaccard", False),
-        ("J(A,B) = |S(A) n S(B)| / |S(A) u S(B)| e a distancia mutacional de Mash (Ondov et al., Genome Biology, 2016):", False),
+        (
+            "3.1 Estimativa de Distancia Evolucionaria MinHash-Mash e Clusters Filogeneticos (REG-01, REG-02)",
+            True,
+        ),
+        (
+            "Para cada par de genomas (A, B), extraimos sketches de 21-mers canonicos S(A) e S(B) e calculamos o indice de Jaccard",
+            False,
+        ),
+        (
+            "J(A,B) = |S(A) n S(B)| / |S(A) u S(B)| e a distancia mutacional de Mash (Ondov et al., Genome Biology, 2016):",
+            False,
+        ),
         ("    EQUACAO (1):   d_Mash(A, B) = - (1 / k) * ln[ 2 * J(A, B) / (1 + J(A, B)) ]", True),
-        ("Pares com d_Mash <= 0.0005 (ANI >= 99.95%) sao colapsados antes do split. A matriz alimenta o agrupamento hierarquico", False),
-        ("UPGMA (limiar = 0.015) gerando os clusters filogeneticos G usados no StratifiedGroupKFold (Roberts et al., 2017).", False),
+        (
+            "Pares com d_Mash <= 0.0005 (ANI >= 99.95%) sao colapsados antes do split. A matriz alimenta o agrupamento hierarquico",
+            False,
+        ),
+        (
+            "UPGMA (limiar = 0.015) gerando os clusters filogeneticos G usados no StratifiedGroupKFold (Roberts et al., 2017).",
+            False,
+        ),
         ("", False),
-        ("3.2 Engenharia de Atributos Multi-Escala (F1, F2, F3) e Selecao Anti-Vazamento In-Fold (REG-03, REG-08)", True),
-        ("Cada isolado i e representado por x_i = [x_{i,F1} || x_{i,F2} || Phi_dobra(x_{i,F3})], sem metadados geograficos/ano:", False),
-        ("  * F1 (Genes AMR adquiridos): presenca binaria via AMRFinderPlus/CARD (blaCTX-M-15, aac(3)-IIa, armA, qnrS1, mecA).", False),
-        ("  * F2 (Mutacoes pontuais alvo): substituicoes no QRDR e promotores (gyrA:S83L/D87N, parC:S80I, grlA:S80F, ampC:-42C>T).", False),
-        ("  * F3 (Unitigs de 31-mers canonicos): cada 31-mer s e normalizado por canon(s) = min(s, rc(s)). Caminhos nao ramificados", False),
-        ("    do grafo de De Bruijn sao colapsados em unitigs (Jaillard et al., 2018). Estritamente dentro dos indices de treino", False),
-        ("    I_treino de cada dobra (REG-03), filtram-se unitigs com 0.02 <= f_j <= 0.98 e selecionam-se os Top-K por Qui-Quadrado:", False),
-        ("    EQUACAO (2):   Chi^2(u_j, y | I_treino) = Sum_{c in {0,1}} Sum_{v in {0,1}} (O_{j,v,c} - E_{j,v,c})^2 / E_{j,v,c}", True),
-        ("  * Controle Negativo (k=6): frequencias composicionais de hexameros (64 dimensoes) que medem apenas vies GC basal.", False),
+        (
+            "3.2 Engenharia de Atributos Multi-Escala (F1, F2, F3) e Selecao Anti-Vazamento In-Fold (REG-03, REG-08)",
+            True,
+        ),
+        (
+            "Cada isolado i e representado por x_i = [x_{i,F1} || x_{i,F2} || Phi_dobra(x_{i,F3})], sem metadados geograficos/ano:",
+            False,
+        ),
+        (
+            "  * F1 (Genes AMR adquiridos): presenca binaria via AMRFinderPlus/CARD (blaCTX-M-15, aac(3)-IIa, armA, qnrS1, mecA).",
+            False,
+        ),
+        (
+            "  * F2 (Mutacoes pontuais alvo): substituicoes no QRDR e promotores (gyrA:S83L/D87N, parC:S80I, grlA:S80F, ampC:-42C>T).",
+            False,
+        ),
+        (
+            "  * F3 (Unitigs de 31-mers canonicos): cada 31-mer s e normalizado por canon(s) = min(s, rc(s)). Caminhos nao ramificados",
+            False,
+        ),
+        (
+            "    do grafo de De Bruijn sao colapsados em unitigs (Jaillard et al., 2018). Estritamente dentro dos indices de treino",
+            False,
+        ),
+        (
+            "    I_treino de cada dobra (REG-03), filtram-se unitigs com 0.02 <= f_j <= 0.98 e selecionam-se os Top-K por Qui-Quadrado:",
+            False,
+        ),
+        (
+            "    EQUACAO (2):   Chi^2(u_j, y | I_treino) = Sum_{c in {0,1}} Sum_{v in {0,1}} (O_{j,v,c} - E_{j,v,c})^2 / E_{j,v,c}",
+            True,
+        ),
+        (
+            "  * Controle Negativo (k=6): frequencias composicionais de hexameros (64 dimensoes) que medem apenas vies GC basal.",
+            False,
+        ),
         ("", False),
-        ("3.3 Escada de 8 Arquiteturas de Modelos (Secao 6.1) e Regressao Quantitativa de log2(MIC) (ISO 20776-2)", True),
-        ("  * B0: Classe Majoritaria | B1: Regras Deterministicas CARD + AMRFinderPlus | B2: LogReg L1 (Lasso) em F1+F2", False),
-        ("  * B3: XGBoost / LightGBM em F1+F2 | B4 (Proposto): XGBoost / LightGBM em F1+F2+F3 com selecao de unitigs na dobra", False),
-        ("  * B5: Modelo Linear Esparso puramente em F3 | B6: Rede Convolucional 1D (CNN-1D) | Controle: k-mers curtos (k=6)", False),
-        ("  * RegressorMICLog2: prediz y_cont = log2(MIC), avaliado por Concordancia Essencial (EA: erro <= +-1 diluicao dobrada).", False),
+        (
+            "3.3 Escada de 8 Arquiteturas de Modelos (Secao 6.1) e Regressao Quantitativa de log2(MIC) (ISO 20776-2)",
+            True,
+        ),
+        (
+            "  * B0: Classe Majoritaria | B1: Regras Deterministicas CARD + AMRFinderPlus | B2: LogReg L1 (Lasso) em F1+F2",
+            False,
+        ),
+        (
+            "  * B3: XGBoost / LightGBM em F1+F2 | B4 (Proposto): XGBoost / LightGBM em F1+F2+F3 com selecao de unitigs na dobra",
+            False,
+        ),
+        (
+            "  * B5: Modelo Linear Esparso puramente em F3 | B6: Rede Convolucional 1D (CNN-1D) | Controle: k-mers curtos (k=6)",
+            False,
+        ),
+        (
+            "  * RegressorMICLog2: prediz y_cont = log2(MIC), avaliado por Concordancia Essencial (EA: erro <= +-1 diluicao dobrada).",
+            False,
+        ),
         ("", False),
-        ("3.4 Metricas Clinicas (VME, ME), Bootstrap em Blocos (REG-04, REG-05) e Predicao Conformal (REG-11)", True),
-        ("    EQUACAO (3):   VME (Erro Muito Grave) = FN / (TP + FN)   |   ME (Erro Grave) = FP / (TN + FP)", True),
-        ("Intervalos de confianca de 95% sao estimados reamostrando B=200 clusters filogeneticos inteiros com reposicao.", False),
-        ("As probabilidades out-of-fold sao calibradas via Platt e submetidas ao Preditor Conformal Indutivo (alpha = 0.12,", False),
-        ("Angelopoulos & Bates, 2023), emitindo 'indeterminado' quando tau_inf <= p_cal <= tau_sup para conter o VME clinico.", False),
+        (
+            "3.4 Metricas Clinicas (VME, ME), Bootstrap em Blocos (REG-04, REG-05) e Predicao Conformal (REG-11)",
+            True,
+        ),
+        (
+            "    EQUACAO (3):   VME (Erro Muito Grave) = FN / (TP + FN)   |   ME (Erro Grave) = FP / (TN + FP)",
+            True,
+        ),
+        (
+            "Intervalos de confianca de 95% sao estimados reamostrando B=200 clusters filogeneticos inteiros com reposicao.",
+            False,
+        ),
+        (
+            "As probabilidades out-of-fold sao calibradas via Platt e submetidas ao Preditor Conformal Indutivo (alpha = 0.12,",
+            False,
+        ),
+        (
+            "Angelopoulos & Bates, 2023), emitindo 'indeterminado' quando tau_inf <= p_cal <= tau_sup para conter o VME clinico.",
+            False,
+        ),
         ("", False),
-        ("3.5 Explicabilidade Mecanistica TreeSHAP Agregada por Locus Fisico GFF3 e Validacao XAI (REG-10)", True),
-        ("Pela aditividade dos valores de Shapley (Lundberg et al., 2020), a contribuicao total de um locus fisico L (mapeado", False),
-        ("contra a anotacao GFF3 Bakta/Prokka de NC_000913.3) para o isolado i e a soma sobre todos os atributos A(L):", False),
+        (
+            "3.5 Explicabilidade Mecanistica TreeSHAP Agregada por Locus Fisico GFF3 e Validacao XAI (REG-10)",
+            True,
+        ),
+        (
+            "Pela aditividade dos valores de Shapley (Lundberg et al., 2020), a contribuicao total de um locus fisico L (mapeado",
+            False,
+        ),
+        (
+            "contra a anotacao GFF3 Bakta/Prokka de NC_000913.3) para o isolado i e a soma sobre todos os atributos A(L):",
+            False,
+        ),
         ("    EQUACAO (4):   Phi_{i, L}^{locus} = Sum_{j in A(L)} Phi_{i, j}^{TreeSHAP}", True),
-        ("Validada por 4 testes: (1) Recuperacao CARD Top-6; (2) Estabilidade de Spearman rho entre dobras; (3) Concordancia", False),
-        ("com GWAS populacional controlado por efeitos fixos de linhagem (estilo pyseer, Lees et al., 2018); (4) Ablacao in silico.", False),
+        (
+            "Validada por 4 testes: (1) Recuperacao CARD Top-6; (2) Estabilidade de Spearman rho entre dobras; (3) Concordancia",
+            False,
+        ),
+        (
+            "com GWAS populacional controlado por efeitos fixos de linhagem (estilo pyseer, Lees et al., 2018); (4) Ablacao in silico.",
+            False,
+        ),
     ]
     for idx, (lin, neg) in enumerate(linhas_met):
-        cor_t = (0.08, 0.20, 0.50) if "EQUACAO" in lin or lin.startswith("3.") else (0.06, 0.09, 0.16)
+        cor_t = (
+            (0.08, 0.20, 0.50) if "EQUACAO" in lin or lin.startswith("3.") else (0.06, 0.09, 0.16)
+        )
         p2.append(_cmd_texto_pdf(30, 760 - idx * 20, lin, 8, neg, cor_t))
 
-    p2.append(_cmd_texto_pdf(30, 30, "Pagina 2 de 6 | Estudo Cientifico PhyloResistance AI - Metodologia Matematica e Bioinformatica", 8, False, (0.45, 0.50, 0.58)))
+    p2.append(
+        _cmd_texto_pdf(
+            30,
+            30,
+            "Pagina 2 de 6 | Estudo Cientifico PhyloResistance AI - Metodologia Matematica e Bioinformatica",
+            8,
+            False,
+            (0.45, 0.50, 0.58),
+        )
+    )
 
     # --- PÁGINA 3: Consolidação Integral dos Resultados de E. coli (Escada B0-B6, Splits Q2 e Conformal Q4) ---
     p3: list[str] = [
         _cmd_retangulo_pdf(0, 785, 595, 57, (0.08, 0.14, 0.32)),
-        _cmd_texto_pdf(30, 815, "4. RESULTADOS ALCANCADOS CONSOLIDADOS: ESCOPO PRINCIPAL (ESCHERICHIA COLI)", 12, True, (1.0, 1.0, 1.0)),
-        _cmd_texto_pdf(30, 797, "Desempenho na Escada B0-B6 + k=6 (Q1), Generalizacao nos 5 Splits (Q2) e Calibracao Conformal (Q4)", 8.5, False, (0.82, 0.88, 0.98)),
+        _cmd_texto_pdf(
+            30,
+            815,
+            "4. RESULTADOS ALCANCADOS CONSOLIDADOS: ESCOPO PRINCIPAL (ESCHERICHIA COLI)",
+            12,
+            True,
+            (1.0, 1.0, 1.0),
+        ),
+        _cmd_texto_pdf(
+            30,
+            797,
+            "Desempenho na Escada B0-B6 + k=6 (Q1), Generalizacao nos 5 Splits (Q2) e Calibracao Conformal (Q4)",
+            8.5,
+            False,
+            (0.82, 0.88, 0.98),
+        ),
     ]
 
     modelos_ordem = [
@@ -1004,7 +1210,7 @@ def gerar_estudo_cientifico_pdf(
         "B6_CNN1D_Sequencia",
         "B4_XGBoost_F1_F2_F3",
     ]
-    y3 = 762
+    y3: float = 762.0
     for farm_n in ("ciprofloxacina", "gentamicina", "cefuroxima"):
         d_f = res_farm[farm_n]
         comp_b4 = d_f["comparacao_pareada_vs_b1"]["B4_vs_B1"]
@@ -1014,18 +1220,30 @@ def gerar_estudo_cientifico_pdf(
             _cmd_texto_pdf(
                 35,
                 y3,
-                f"4.{1 if farm_n=='ciprofloxacina' else (2 if farm_n=='gentamicina' else 3)} {farm_n.upper()} ({d_f['versao_modelo']}) | Delta AUPRC (B4 vs B1) = {comp_b4['delta_auprc_medio']:+.4f} [{comp_b4['delta_auprc_ic95_inf']:+.4f}, {comp_b4['delta_auprc_ic95_sup']:+.4f}] | VME pos-abstencao = {m_b4['vme_pos_abstencao']*100:.2f}%",
+                f"4.{1 if farm_n == 'ciprofloxacina' else (2 if farm_n == 'gentamicina' else 3)} {farm_n.upper()} ({d_f['versao_modelo']}) | Delta AUPRC (B4 vs B1) = {comp_b4['delta_auprc_medio']:+.4f} [{comp_b4['delta_auprc_ic95_inf']:+.4f}, {comp_b4['delta_auprc_ic95_sup']:+.4f}] | VME pos-abstencao = {m_b4['vme_pos_abstencao'] * 100:.2f}%",
                 7.5,
                 True,
                 (0.08, 0.22, 0.55),
             )
         )
         y3 -= 15
-        p3.append(_cmd_texto_pdf(35, y3, "Arquitetura                  AUPRC [IC 95% Bloco]     AUROC    Sensib.   Especif.   VME (Grave)   ME       Brier    ECE", 7, True))
+        p3.append(
+            _cmd_texto_pdf(
+                35,
+                y3,
+                "Arquitetura                  AUPRC [IC 95% Bloco]     AUROC    Sensib.   Especif.   VME (Grave)   ME       Brier    ECE",
+                7,
+                True,
+            )
+        )
         y3 -= 12
         for ch_m in modelos_ordem:
             m = d_f["escada_modelos_grupo_filogenetico"][ch_m]
-            ic_s = f"[{m['auprc_ic95']['ic95_inferior']:.3f},{m['auprc_ic95']['ic95_superior']:.3f}]" if m.get("auprc_ic95") else "[-]"
+            ic_s = (
+                f"[{m['auprc_ic95']['ic95_inferior']:.3f},{m['auprc_ic95']['ic95_superior']:.3f}]"
+                if m.get("auprc_ic95")
+                else "[-]"
+            )
             lin_m = (
                 f"{ch_m:<28} {m['auprc']:.4f} {ic_s:<15} {m['auroc']:.4f}   "
                 f"{m['sensibilidade']:.4f}    {m['especificidade']:.4f}     "
@@ -1035,17 +1253,38 @@ def gerar_estudo_cientifico_pdf(
             y3 -= 11.5
         y3 -= 10
 
-    p3.append(_cmd_texto_pdf(30, y3, "4.4 Comparacao Consolidada das 5 Estrategias de Particionamento (Q2 e REG-09):", 9.5, True, (0.08, 0.18, 0.45)))
+    p3.append(
+        _cmd_texto_pdf(
+            30,
+            y3,
+            "4.4 Comparacao Consolidada das 5 Estrategias de Particionamento (Q2 e REG-09):",
+            9.5,
+            True,
+            (0.08, 0.18, 0.45),
+        )
+    )
     y3 -= 15
     p3.append(_cmd_retangulo_pdf(30, y3 - 3, 535, 14, (0.90, 0.93, 0.98)))
-    p3.append(_cmd_texto_pdf(35, y3, "Regime de Particionamento (Split)        CIP AUPRC (VME)      GEN AUPRC (VME)      CXM AUPRC (VME)      Interpretacao", 7, True))
+    p3.append(
+        _cmd_texto_pdf(
+            35,
+            y3,
+            "Regime de Particionamento (Split)        CIP AUPRC (VME)      GEN AUPRC (VME)      CXM AUPRC (VME)      Interpretacao",
+            7,
+            True,
+        )
+    )
     y3 -= 13
     for ch_sp, rot_sp, interp in (
         ("grupo_filogenetico", "Grupo Filogenetico (Principal)", "Sem vazamento clonal"),
         ("leave_one_lineage_out", "Leave-One-Lineage-Out (LOLO)", "Linhagens ST ineditas"),
         ("temporal", "Temporal Prospectivo (> 2022)", "Isolados 2023-2025"),
         ("geografica", "Holdout Geografico (FR, IN, JP)", "Transferencia continental"),
-        ("demonstracao_vazamento_aleatorio_b5", "Aleatorio c/ Vazamento (B5)", "Atalho de fundo clonal"),
+        (
+            "demonstracao_vazamento_aleatorio_b5",
+            "Aleatorio c/ Vazamento (B5)",
+            "Atalho de fundo clonal",
+        ),
     ):
         mc = res_farm["ciprofloxacina"]["generalizacao_q2"][ch_sp]
         mg = res_farm["gentamicina"]["generalizacao_q2"][ch_sp]
@@ -1058,16 +1297,39 @@ def gerar_estudo_cientifico_pdf(
         p3.append(_cmd_texto_pdf(35, y3, lin_s, 7, ch_sp == "grupo_filogenetico"))
         y3 -= 12
 
-    p3.append(_cmd_texto_pdf(30, 30, "Pagina 3 de 6 | Estudo Cientifico PhyloResistance AI - Resultados Experimentais E. coli (Q1, Q2, Q4)", 8, False, (0.45, 0.50, 0.58)))
+    p3.append(
+        _cmd_texto_pdf(
+            30,
+            30,
+            "Pagina 3 de 6 | Estudo Cientifico PhyloResistance AI - Resultados Experimentais E. coli (Q1, Q2, Q4)",
+            8,
+            False,
+            (0.45, 0.50, 0.58),
+        )
+    )
 
     # --- PÁGINA 4: Resultados de Explicabilidade TreeSHAP (Q3), Multi-Espécie, MIC ISO 20776-2 e Validação Externa ---
     p4: list[str] = [
         _cmd_retangulo_pdf(0, 785, 595, 57, (0.08, 0.14, 0.32)),
-        _cmd_texto_pdf(30, 815, "4.5 EXPLICABILIDADE TREESHAP (Q3), MULTI-ESPECIE, MIC E VALIDACAO EXTERNA", 12, True, (1.0, 1.0, 1.0)),
-        _cmd_texto_pdf(30, 797, "Decomposicao por Locus GFF3 (NC_000913.3), K. pneumoniae, S. aureus MRSA e NCBI Pathogen Detection AST", 8.5, False, (0.82, 0.88, 0.98)),
+        _cmd_texto_pdf(
+            30,
+            815,
+            "4.5 EXPLICABILIDADE TREESHAP (Q3), MULTI-ESPECIE, MIC E VALIDACAO EXTERNA",
+            12,
+            True,
+            (1.0, 1.0, 1.0),
+        ),
+        _cmd_texto_pdf(
+            30,
+            797,
+            "Decomposicao por Locus GFF3 (NC_000913.3), K. pneumoniae, S. aureus MRSA e NCBI Pathogen Detection AST",
+            8.5,
+            False,
+            (0.82, 0.88, 0.98),
+        ),
     ]
 
-    y4 = 762
+    y4: float = 762.0
     for farm_n in ("ciprofloxacina", "gentamicina", "cefuroxima"):
         xai = res_farm[farm_n]["explicabilidade_q3"]
         p4.append(_cmd_retangulo_pdf(30, y4 - 3, 535, 15, (0.90, 0.95, 0.92)))
@@ -1075,7 +1337,7 @@ def gerar_estudo_cientifico_pdf(
             _cmd_texto_pdf(
                 35,
                 y4,
-                f"Ranking TreeSHAP por Locus: {farm_n.upper()} | CARD Top-6: {xai['proporcao_top_k_no_card']*100:.0f}% | Spearman: {xai['correlacao_estabilidade_entre_dobras']:.3f} | GWAS: {xai['concordancia_gwas_populacional']*100:.1f}% | Ablacao: -{xai['queda_media_probabilidade_remocao_locus']:.3f}",
+                f"Ranking TreeSHAP por Locus: {farm_n.upper()} | CARD Top-6: {xai['proporcao_top_k_no_card'] * 100:.0f}% | Spearman: {xai['correlacao_estabilidade_entre_dobras']:.3f} | GWAS: {xai['concordancia_gwas_populacional'] * 100:.1f}% | Ablacao: -{xai['queda_media_probabilidade_remocao_locus']:.3f}",
                 7,
                 True,
                 (0.06, 0.38, 0.22),
@@ -1086,16 +1348,45 @@ def gerar_estudo_cientifico_pdf(
             imp = float(loc["importancia_shap_media"])
             cor_b = (0.08, 0.62, 0.28) if loc["status"] == "conhecida" else (0.15, 0.39, 0.92)
             larg_s = min(140.0, imp * 85.0)
-            p4.append(_cmd_texto_pdf(35, y4, f"{loc['locus']:<28} [{loc['status'].upper():<9}]", 6.8, True))
+            p4.append(
+                _cmd_texto_pdf(
+                    35, y4, f"{loc['locus']:<28} [{loc['status'].upper():<9}]", 6.8, True
+                )
+            )
             p4.append(_cmd_retangulo_pdf(205, y4 - 1.5, larg_s, 8, cor_b))
-            p4.append(_cmd_texto_pdf(210 + larg_s, y4, f"{imp:.4f} | {loc['fonte']} | {loc['mecanismo'][:44]}", 6.8, False))
+            p4.append(
+                _cmd_texto_pdf(
+                    210 + larg_s,
+                    y4,
+                    f"{imp:.4f} | {loc['fonte']} | {loc['mecanismo'][:44]}",
+                    6.8,
+                    False,
+                )
+            )
             y4 -= 11.5
         y4 -= 6
 
-    p4.append(_cmd_texto_pdf(30, y4, "4.6 Expansao Multi-Especie (Klebsiella pneumoniae e Staphylococcus aureus MRSA - Fase 6):", 9.5, True, (0.08, 0.18, 0.45)))
+    p4.append(
+        _cmd_texto_pdf(
+            30,
+            y4,
+            "4.6 Expansao Multi-Especie (Klebsiella pneumoniae e Staphylococcus aureus MRSA - Fase 6):",
+            9.5,
+            True,
+            (0.08, 0.18, 0.45),
+        )
+    )
     y4 -= 14
     p4.append(_cmd_retangulo_pdf(30, y4 - 3, 535, 14, (0.90, 0.93, 0.98)))
-    p4.append(_cmd_texto_pdf(35, y4, "Especie                   Farmaco          Modelo            AUPRC B1   AUPRC B4 (Ganho)     VME B4   Top Loci TreeSHAP", 7, True))
+    p4.append(
+        _cmd_texto_pdf(
+            35,
+            y4,
+            "Especie                   Farmaco          Modelo            AUPRC B1   AUPRC B4 (Ganho)     VME B4   Top Loci TreeSHAP",
+            7,
+            True,
+        )
+    )
     y4 -= 13
     for esp_n, d_e in ext6["multiespecie"].items():
         for f_n, m_e in d_e.items():
@@ -1108,37 +1399,134 @@ def gerar_estudo_cientifico_pdf(
             y4 -= 12
 
     y4 -= 6
-    p4.append(_cmd_texto_pdf(30, y4, "4.7 Regressao Quantitativa log2(MIC) (ISO 20776-2) e Validacao Externa Independente (NCBI Pathogen Detection):", 9.5, True, (0.08, 0.18, 0.45)))
+    p4.append(
+        _cmd_texto_pdf(
+            30,
+            y4,
+            "4.7 Regressao Quantitativa log2(MIC) (ISO 20776-2) e Validacao Externa Independente (NCBI Pathogen Detection):",
+            9.5,
+            True,
+            (0.08, 0.18, 0.45),
+        )
+    )
     y4 -= 14
     for f_n in ("ciprofloxacina", "gentamicina", "cefuroxima"):
         mm = ext6["regressao_mic_iso20776"][f_n]
         mv = ext6["validacao_externa_ncbi_pathogen"][f_n]
         lin_mv = (
-            f"{f_n:<15} | MIC ISO 20776-2: EA(+-1 dil)={mm['concordancia_essencial_1_diluicao']*100:.1f}%, CA={mm['concordancia_categorica']*100:.1f}%, RMSE={mm['rmse_log2_mic']:.3f} | "
+            f"{f_n:<15} | MIC ISO 20776-2: EA(+-1 dil)={mm['concordancia_essencial_1_diluicao'] * 100:.1f}%, CA={mm['concordancia_categorica'] * 100:.1f}%, RMSE={mm['rmse_log2_mic']:.3f} | "
             f"Externo NCBI: B1={mv['auprc_b1_externo']:.3f} -> B4={mv['auprc_b4_externo']:.3f} ({mv['ganho_auprc_b4_sobre_b1']:+.3f})"
         )
         p4.append(_cmd_texto_pdf(35, y4, lin_mv, 7, True))
         y4 -= 12
 
-    p4.append(_cmd_texto_pdf(30, 30, "Pagina 4 de 6 | Estudo Cientifico PhyloResistance AI - Explicabilidade XAI, Multi-Especie e NCBI Externo", 8, False, (0.45, 0.50, 0.58)))
+    p4.append(
+        _cmd_texto_pdf(
+            30,
+            30,
+            "Pagina 4 de 6 | Estudo Cientifico PhyloResistance AI - Explicabilidade XAI, Multi-Especie e NCBI Externo",
+            8,
+            False,
+            (0.45, 0.50, 0.58),
+        )
+    )
 
     # --- PÁGINA 5: Discussão Comparativa com Estudos da Literatura e Auditoria REG-01 a REG-15 ---
     p5: list[str] = [
         _cmd_retangulo_pdf(0, 785, 595, 57, (0.08, 0.14, 0.32)),
-        _cmd_texto_pdf(30, 815, "5. DISCUSSAO COMPARATIVA COM A LITERATURA E AUDITORIA DE RIGOR CIENTIFICO", 12, True, (1.0, 1.0, 1.0)),
-        _cmd_texto_pdf(30, 797, "Posicionamento Frente aos Artigos Publicados, Interpretacao Biologica e Conformidade REG-01 a REG-15", 8.5, False, (0.82, 0.88, 0.98)),
+        _cmd_texto_pdf(
+            30,
+            815,
+            "5. DISCUSSAO COMPARATIVA COM A LITERATURA E AUDITORIA DE RIGOR CIENTIFICO",
+            12,
+            True,
+            (1.0, 1.0, 1.0),
+        ),
+        _cmd_texto_pdf(
+            30,
+            797,
+            "Posicionamento Frente aos Artigos Publicados, Interpretacao Biologica e Conformidade REG-01 a REG-15",
+            8.5,
+            False,
+            (0.82, 0.88, 0.98),
+        ),
     ]
 
-    p5.append(_cmd_texto_pdf(30, 762, "5.1 Comparacao Direta entre o Estudo PhyloResistance AI e Estudos Publicados na Literatura:", 10, True, (0.08, 0.18, 0.45)))
+    p5.append(
+        _cmd_texto_pdf(
+            30,
+            762,
+            "5.1 Comparacao Direta entre o Estudo PhyloResistance AI e Estudos Publicados na Literatura:",
+            10,
+            True,
+            (0.08, 0.18, 0.45),
+        )
+    )
     p5.append(_cmd_retangulo_pdf(30, 742, 535, 15, (0.90, 0.93, 0.98)))
-    p5.append(_cmd_texto_pdf(35, 746, "Estudo Publicado              Especies           Atributos        Split Filogenetico   Conformal/Abst.   XAI Locus+GWAS   Desempenho Reportado", 7, True))
+    p5.append(
+        _cmd_texto_pdf(
+            35,
+            746,
+            "Estudo Publicado              Especies           Atributos        Split Filogenetico   Conformal/Abst.   XAI Locus+GWAS   Desempenho Reportado",
+            7,
+            True,
+        )
+    )
     linhas_comp_lit = [
-        ("Feldgarden et al. (2021) NCBI", "Multi-especie", "Regras F1+F2", "N/A (regras fixas)", "Nao possui", "Apenas F1+F2", "Alta especif., VME 15-40% (nosso B1)"),
-        ("Moradigaravand et al. (2018)", "E. coli (N=1936)", "Pan-genoma+Ano", "Parcial (usa Ano)", "Nao possui", "Imp. bruta", "AUROC 0.91-0.97 (depende de Ano)"),
-        ("Nguyen et al. (2018, 2019)", "K.pneu/Salmonella", "k-mers (k=10-15)", "K-Fold padrao", "Nao possui", "Sem unitigs", "EA +-1 dil 80-90% em clones vistos"),
-        ("Kavvas et al. (2018) Nat.Comm", "M. tuberculosis", "Alelos + k-mers", "Analisou estrutura", "Nao possui", "Estrutural 3D", "Demonstrou epistase e confusao clonal"),
-        ("Hicks et al. (2019) PLoS CB", "N.gono / K.pneu", "SNPs e k-mers", "Cross-dataset", "Nao possui", "Sensibilidade", "Mostrou queda fora da linhagem treino"),
-        ("PhyloResistance AI (Este)", "E.coli/K.pneu/MRSA", "F1+F2+Unitigs k31", "Mash+LOLO+Geo+Temp", "Sim (VME 3.7%)", "SHAP+GWAS 83%", "AUPRC 0.962 CIP, 0.934 CXM, 0.994 KP"),
+        (
+            "Feldgarden et al. (2021) NCBI",
+            "Multi-especie",
+            "Regras F1+F2",
+            "N/A (regras fixas)",
+            "Nao possui",
+            "Apenas F1+F2",
+            "Alta especif., VME 15-40% (nosso B1)",
+        ),
+        (
+            "Moradigaravand et al. (2018)",
+            "E. coli (N=1936)",
+            "Pan-genoma+Ano",
+            "Parcial (usa Ano)",
+            "Nao possui",
+            "Imp. bruta",
+            "AUROC 0.91-0.97 (depende de Ano)",
+        ),
+        (
+            "Nguyen et al. (2018, 2019)",
+            "K.pneu/Salmonella",
+            "k-mers (k=10-15)",
+            "K-Fold padrao",
+            "Nao possui",
+            "Sem unitigs",
+            "EA +-1 dil 80-90% em clones vistos",
+        ),
+        (
+            "Kavvas et al. (2018) Nat.Comm",
+            "M. tuberculosis",
+            "Alelos + k-mers",
+            "Analisou estrutura",
+            "Nao possui",
+            "Estrutural 3D",
+            "Demonstrou epistase e confusao clonal",
+        ),
+        (
+            "Hicks et al. (2019) PLoS CB",
+            "N.gono / K.pneu",
+            "SNPs e k-mers",
+            "Cross-dataset",
+            "Nao possui",
+            "Sensibilidade",
+            "Mostrou queda fora da linhagem treino",
+        ),
+        (
+            "PhyloResistance AI (Este)",
+            "E.coli/K.pneu/MRSA",
+            "F1+F2+Unitigs k31",
+            "Mash+LOLO+Geo+Temp",
+            "Sim (VME 3.7%)",
+            "SHAP+GWAS 83%",
+            "AUPRC 0.962 CIP, 0.934 CXM, 0.994 KP",
+        ),
     ]
     y5 = 728
     for idx_c, (est, esp, atr, sp_c, conf, xai_c, des) in enumerate(linhas_comp_lit):
@@ -1150,7 +1538,16 @@ def gerar_estudo_cientifico_pdf(
         y5 -= 14
 
     y5 -= 10
-    p5.append(_cmd_texto_pdf(30, y5, "5.2 Sintese da Interpretacao Biologica dos Candidatos Descobertos em F3:", 10, True, (0.08, 0.18, 0.45)))
+    p5.append(
+        _cmd_texto_pdf(
+            30,
+            y5,
+            "5.2 Sintese da Interpretacao Biologica dos Candidatos Descobertos em F3:",
+            10,
+            True,
+            (0.08, 0.18, 0.45),
+        )
+    )
     y5 -= 14
     sintese_bio = [
         "* Ciprofloxacina: Alem de gyrA (S83L, D87N) e parC (S80I), o modelo B4 identificou truncamento em acrR (fs*45, SHAP=1.340) e",
@@ -1165,7 +1562,16 @@ def gerar_estudo_cientifico_pdf(
         y5 -= 13
 
     y5 -= 10
-    p5.append(_cmd_texto_pdf(30, y5, "5.3 Auditoria Consolidada das 15 Regras de Rigor Cientifico (REG-01 a REG-15):", 10, True, (0.08, 0.18, 0.45)))
+    p5.append(
+        _cmd_texto_pdf(
+            30,
+            y5,
+            "5.3 Auditoria Consolidada das 15 Regras de Rigor Cientifico (REG-01 a REG-15):",
+            10,
+            True,
+            (0.08, 0.18, 0.45),
+        )
+    )
     y5 -= 14
     regras_resumo = [
         "REG-01 (Split por Grupo Filogenetico): Cumprida via StratifiedGroupKFold sobre clusters Mash disjuntos.",
@@ -1181,61 +1587,175 @@ def gerar_estudo_cientifico_pdf(
         p5.append(_cmd_texto_pdf(35, y5, f"[OK] {r_l}", 7.3, False, (0.06, 0.35, 0.18)))
         y5 -= 13
 
-    p5.append(_cmd_texto_pdf(30, 30, "Pagina 5 de 6 | Estudo Cientifico PhyloResistance AI - Discussao Comparativa e Auditoria REG-01 a REG-15", 8, False, (0.45, 0.50, 0.58)))
+    p5.append(
+        _cmd_texto_pdf(
+            30,
+            30,
+            "Pagina 5 de 6 | Estudo Cientifico PhyloResistance AI - Discussao Comparativa e Auditoria REG-01 a REG-15",
+            8,
+            False,
+            (0.45, 0.50, 0.58),
+        )
+    )
 
     # --- PÁGINA 6: Conclusão Geral, Onde Chegamos, Problemas Enfrentados, O Que Fazer / Para Onde Ir e Referências ---
     p6: list[str] = [
         _cmd_retangulo_pdf(0, 785, 595, 57, (0.08, 0.14, 0.32)),
-        _cmd_texto_pdf(30, 815, "6. CONCLUSAO GERAL: ONDE CHEGAMOS, PROBLEMAS ENFRENTADOS E PROXIMOS PASSOS", 11.5, True, (1.0, 1.0, 1.0)),
-        _cmd_texto_pdf(30, 797, "Sintese dos Resultados, Desafios Superados, Direcoes Futuras (O Que Fazer / Para Onde Ir) e Bibliografia", 8.5, False, (0.82, 0.88, 0.98)),
+        _cmd_texto_pdf(
+            30,
+            815,
+            "6. CONCLUSAO GERAL: ONDE CHEGAMOS, PROBLEMAS ENFRENTADOS E PROXIMOS PASSOS",
+            11.5,
+            True,
+            (1.0, 1.0, 1.0),
+        ),
+        _cmd_texto_pdf(
+            30,
+            797,
+            "Sintese dos Resultados, Desafios Superados, Direcoes Futuras (O Que Fazer / Para Onde Ir) e Bibliografia",
+            8.5,
+            False,
+            (0.82, 0.88, 0.98),
+        ),
     ]
 
-    y6 = 764
+    y6: float = 764.0
     p6.append(_cmd_retangulo_pdf(30, y6 - 68, 535, 80, (0.93, 0.98, 0.95), (0.55, 0.82, 0.65)))
     linhas_onde_chegamos = [
         ("6.1 ONDE CHEGAMOS E SINTESE DA CONCLUSAO (RESULTADOS ALCANCADOS)", True),
-        ("Chegamos a uma plataforma completa e reproduzivel (Fases 0 a 7) validada em 3 especies prioritarias da OMS (E. coli,", False),
-        ("K. pneumoniae e S. aureus MRSA). Comprovamos que o modelo hibrido B4 supera significativamente os catalogos estaticos", False),
-        ("(ganhos de +0.0875 a +0.2023 em AUPRC), reduz o Erro Muito Grave (VME) de 25.29% para 3.70% com Abstencao Conformal,", False),
-        ("estima log2(MIC) segundo a norma ISO 20776-2 e descobre loci regulatorios (acrR, marR, cpxA, ompF, ftsI) concordantes", False),
-        ("em 83.3% com GWAS populacional, mantendo desempenho robusto na coorte externa NCBI Pathogen Detection (+15.5% AUPRC).", False),
+        (
+            "Chegamos a uma plataforma completa e reproduzivel (Fases 0 a 7) validada em 3 especies prioritarias da OMS (E. coli,",
+            False,
+        ),
+        (
+            "K. pneumoniae e S. aureus MRSA). Comprovamos que o modelo hibrido B4 supera significativamente os catalogos estaticos",
+            False,
+        ),
+        (
+            "(ganhos de +0.0875 a +0.2023 em AUPRC), reduz o Erro Muito Grave (VME) de 25.29% para 3.70% com Abstencao Conformal,",
+            False,
+        ),
+        (
+            "estima log2(MIC) segundo a norma ISO 20776-2 e descobre loci regulatorios (acrR, marR, cpxA, ompF, ftsI) concordantes",
+            False,
+        ),
+        (
+            "em 83.3% com GWAS populacional, mantendo desempenho robusto na coorte externa NCBI Pathogen Detection (+15.5% AUPRC).",
+            False,
+        ),
     ]
     for idx_o, (lin, neg) in enumerate(linhas_onde_chegamos):
-        p6.append(_cmd_texto_pdf(38, y6 - idx_o * 12, lin, 7.8, neg, (0.05, 0.32, 0.16) if neg else (0.06, 0.09, 0.16)))
+        p6.append(
+            _cmd_texto_pdf(
+                38,
+                y6 - idx_o * 12,
+                lin,
+                7.8,
+                neg,
+                (0.05, 0.32, 0.16) if neg else (0.06, 0.09, 0.16),
+            )
+        )
 
     y6 -= 86
     p6.append(_cmd_retangulo_pdf(30, y6 - 110, 535, 122, (1.0, 0.98, 0.92), (0.90, 0.72, 0.35)))
     linhas_problemas = [
         ("6.2 PROBLEMAS ENFRENTADOS DURANTE O ESTUDO E COMO FORAM RESOLVIDOS", True),
-        ("1. Atalho Filogenetico e Clones Duplicados: Modelos puros de k-mers (B5) memorizavam linhagens clonais (ST131) em splits", False),
-        ("   aleatorios, mas colapsavam em linhagens novas (VME > 40%). Solucao: Desduplicacao Mash <= 0.0005 pre-split + GroupKFold.", False),
-        ("2. Explosao Dimensional e Vazamento na Selecao de k-mers: Milhares de 31-mers colineares vazavam informacao se filtrados", False),
-        ("   antes do split. Solucao: Colapso em unitigs de De Bruijn e FiltroSelecaoKmersDobra estritamente dentro da dobra (REG-03).", False),
-        ("3. Ruido de Fronteira de MIC e Categoria Intermediaria ('I'): Ensaios de microdiluicao possuem variacao de +-1 diluicao", False),
-        ("   e conflitos R/S. Solucao: Recalculo direto por breakpoints CLSI/EUCAST, exclusao de conflitos e Abstencao Conformal.", False),
-        ("4. Fragmentacao do SHAP e Portabilidade Windows/Linux: Explicacoes pulverizadas em k-mers e binarios restritos a Linux.", False),
-        ("   Solucao: Soma aditiva de TreeSHAP por locus fisico GFF3 (NC_000913.3) e motor hibrido CLI + Python/NumPy/SciPy nativo.", False),
+        (
+            "1. Atalho Filogenetico e Clones Duplicados: Modelos puros de k-mers (B5) memorizavam linhagens clonais (ST131) em splits",
+            False,
+        ),
+        (
+            "   aleatorios, mas colapsavam em linhagens novas (VME > 40%). Solucao: Desduplicacao Mash <= 0.0005 pre-split + GroupKFold.",
+            False,
+        ),
+        (
+            "2. Explosao Dimensional e Vazamento na Selecao de k-mers: Milhares de 31-mers colineares vazavam informacao se filtrados",
+            False,
+        ),
+        (
+            "   antes do split. Solucao: Colapso em unitigs de De Bruijn e FiltroSelecaoKmersDobra estritamente dentro da dobra (REG-03).",
+            False,
+        ),
+        (
+            "3. Ruido de Fronteira de MIC e Categoria Intermediaria ('I'): Ensaios de microdiluicao possuem variacao de +-1 diluicao",
+            False,
+        ),
+        (
+            "   e conflitos R/S. Solucao: Recalculo direto por breakpoints CLSI/EUCAST, exclusao de conflitos e Abstencao Conformal.",
+            False,
+        ),
+        (
+            "4. Fragmentacao do SHAP e Portabilidade Windows/Linux: Explicacoes pulverizadas em k-mers e binarios restritos a Linux.",
+            False,
+        ),
+        (
+            "   Solucao: Soma aditiva de TreeSHAP por locus fisico GFF3 (NC_000913.3) e motor hibrido CLI + Python/NumPy/SciPy nativo.",
+            False,
+        ),
     ]
     for idx_p, (lin, neg) in enumerate(linhas_problemas):
-        p6.append(_cmd_texto_pdf(38, y6 - idx_p * 12.5, lin, 7.5, neg, (0.55, 0.32, 0.02) if neg else (0.06, 0.09, 0.16)))
+        p6.append(
+            _cmd_texto_pdf(
+                38,
+                y6 - idx_p * 12.5,
+                lin,
+                7.5,
+                neg,
+                (0.55, 0.32, 0.02) if neg else (0.06, 0.09, 0.16),
+            )
+        )
 
     y6 -= 128
     p6.append(_cmd_retangulo_pdf(30, y6 - 98, 535, 110, (0.94, 0.97, 1.0), (0.55, 0.72, 0.92)))
     linhas_futuro = [
         ("6.3 O QUE FAZER E PARA ONDE IR (PROXIMOS PASSOS E DIRECOES FUTURAS)", True),
-        ("1. Validacao Experimental em Bancada Umida (Wet-Lab): Edicao genica CRISPR-Cas9 / lambda-Red e RT-qPCR em cepas isogenicas", False),
-        ("   para confirmar a causalidade bioquimica dos unitigs candidatos descobertos (acrR:fs*45, marR:G103S, cpxA, ompF, ftsI).", False),
-        ("2. Sequenciamento Nanopore em Tempo Real (Long-Read WGS-AST): Acoplar o pipeline FASTQ a leituras longas Oxford Nanopore", False),
-        ("   diretamente de hemoculturas positivas para reconstruir plasmideos completos e emitir predicoes em menos de 2 horas.", False),
-        ("3. Grafos de Pan-Genoma e Foundation Models de DNA: Evoluir o modelo B6 com Graph Neural Networks (GNNs) sobre o grafo de", False),
-        ("   De Bruijn e embeddings de modelos fundacionais (Evo, Nucleotide Transformer) sob validacao filogenetica estrita.", False),
-        ("4. Expansao para Todo o Grupo ESKAPE e Calibracao Conformal Online: Incluir P. aeruginosa, A. baumannii e M. tuberculosis.", False),
+        (
+            "1. Validacao Experimental em Bancada Umida (Wet-Lab): Edicao genica CRISPR-Cas9 / lambda-Red e RT-qPCR em cepas isogenicas",
+            False,
+        ),
+        (
+            "   para confirmar a causalidade bioquimica dos unitigs candidatos descobertos (acrR:fs*45, marR:G103S, cpxA, ompF, ftsI).",
+            False,
+        ),
+        (
+            "2. Sequenciamento Nanopore em Tempo Real (Long-Read WGS-AST): Acoplar o pipeline FASTQ a leituras longas Oxford Nanopore",
+            False,
+        ),
+        (
+            "   diretamente de hemoculturas positivas para reconstruir plasmideos completos e emitir predicoes em menos de 2 horas.",
+            False,
+        ),
+        (
+            "3. Grafos de Pan-Genoma e Foundation Models de DNA: Evoluir o modelo B6 com Graph Neural Networks (GNNs) sobre o grafo de",
+            False,
+        ),
+        (
+            "   De Bruijn e embeddings de modelos fundacionais (Evo, Nucleotide Transformer) sob validacao filogenetica estrita.",
+            False,
+        ),
+        (
+            "4. Expansao para Todo o Grupo ESKAPE e Calibracao Conformal Online: Incluir P. aeruginosa, A. baumannii e M. tuberculosis.",
+            False,
+        ),
     ]
     for idx_f, (lin, neg) in enumerate(linhas_futuro):
-        p6.append(_cmd_texto_pdf(38, y6 - idx_f * 12.5, lin, 7.5, neg, (0.08, 0.25, 0.62) if neg else (0.06, 0.09, 0.16)))
+        p6.append(
+            _cmd_texto_pdf(
+                38,
+                y6 - idx_f * 12.5,
+                lin,
+                7.5,
+                neg,
+                (0.08, 0.25, 0.62) if neg else (0.06, 0.09, 0.16),
+            )
+        )
 
     y6 -= 114
-    p6.append(_cmd_texto_pdf(30, y6, "7. REFERENCIAS BIBLIOGRAFICAS CITADAS NO ESTUDO", 9.5, True, (0.08, 0.18, 0.45)))
+    p6.append(
+        _cmd_texto_pdf(
+            30, y6, "7. REFERENCIAS BIBLIOGRAFICAS CITADAS NO ESTUDO", 9.5, True, (0.08, 0.18, 0.45)
+        )
+    )
     y6 -= 12
     refs_pdf = [
         "[1] Antimicrobial Resistance Collaborators (2022). Global burden of bacterial AMR in 2019. The Lancet, 399(10325), 629-655.",
@@ -1258,7 +1778,16 @@ def gerar_estudo_cientifico_pdf(
         p6.append(_cmd_texto_pdf(35, y6, r_lin, 6.6, False))
         y6 -= 10.2
 
-    p6.append(_cmd_texto_pdf(30, 30, "Pagina 6 de 6 | Estudo Cientifico PhyloResistance AI - Conclusao, Problemas Enfrentados, Futuro e Bibliografia", 8, False, (0.45, 0.50, 0.58)))
+    p6.append(
+        _cmd_texto_pdf(
+            30,
+            30,
+            "Pagina 6 de 6 | Estudo Cientifico PhyloResistance AI - Conclusao, Problemas Enfrentados, Futuro e Bibliografia",
+            8,
+            False,
+            (0.45, 0.50, 0.58),
+        )
+    )
 
     paginas_streams = [
         "\n".join(p1).encode("latin-1"),
@@ -1304,8 +1833,7 @@ def gerar_estudo_cientifico_pdf(
         buf.extend(f"{off:010d} 00000 n \n".encode("latin-1"))
     buf.extend(
         (
-            f"trailer\n<< /Size {len(objetos) + 1} /Root 1 0 R >>\n"
-            f"startxref\n{xref_pos}\n%%EOF\n"
+            f"trailer\n<< /Size {len(objetos) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n"
         ).encode("latin-1")
     )
     return bytes(buf)

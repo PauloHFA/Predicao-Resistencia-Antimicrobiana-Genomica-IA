@@ -29,4 +29,3 @@ __all__ = [
     "calcular_metricas_mic_iso20776",
     "comparar_modelo_vs_baseline_pareado",
 ]
-

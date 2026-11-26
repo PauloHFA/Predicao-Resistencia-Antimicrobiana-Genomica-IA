@@ -173,4 +173,3 @@ def test_geracao_documento_escrito_dashboard_html_e_pdf_multipagina(tmp_path: Pa
     pdf_estudo_bytes = cam_estudo_pdf.read_bytes()
     assert pdf_estudo_bytes.startswith(b"%PDF-1.4")
     assert b"/Count 6" in pdf_estudo_bytes
-

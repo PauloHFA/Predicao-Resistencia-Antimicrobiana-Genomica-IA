@@ -82,7 +82,9 @@ def verificar_seguranca_e_rate_limit(
     agora = time.time()
     timestamps = [t for t in _JANELA_RATE_LIMIT[cliente_id] if (agora - t) < 60.0]
     if len(timestamps) >= LIMITE_RATE_POR_MINUTO:
-        raise HTTPException(status_code=429, detail="Limite de requisições por minuto excedido (rate limit).")
+        raise HTTPException(
+            status_code=429, detail="Limite de requisições por minuto excedido (rate limit)."
+        )
     timestamps.append(agora)
     _JANELA_RATE_LIMIT[cliente_id] = timestamps
 
@@ -183,7 +185,9 @@ def processar_genoma_worker(
             n50=int(stats["n50"]),
             fracao_n=float(stats["fracao_n"]),
             especie_declarada=especie_norm,
-            especie_inferida=especie_norm if especie_norm in registro.especies_suportadas else ESPECIE_PILOTO,
+            especie_inferida=especie_norm
+            if especie_norm in registro.especies_suportadas
+            else ESPECIE_PILOTO,
         )
 
         qc_payload = ResumoQCResposta(
@@ -271,7 +275,9 @@ def processar_genoma_worker(
                         probabilidade_resistencia=prob_val,
                         classe=classe_val,  # type: ignore[arg-type]
                         confianca=str(pb["confianca"]),  # type: ignore[arg-type]
-                        mic_estimado_mg_l=float(mic_est) if isinstance(mic_est, (int, float)) else None,
+                        mic_estimado_mg_l=float(mic_est)
+                        if isinstance(mic_est, (int, float))
+                        else None,
                         evidencias=evs_api,
                     )
                 )
@@ -397,7 +403,9 @@ def criar_app() -> FastAPI:
     @aplicacao.post("/v1/predicoes", status_code=202, response_model=RespostaJobCriado)
     async def criar_predicao(
         request: Request,
-        arquivo: Annotated[UploadFile, File(description="Genoma bacteriano em formato FASTA ou FASTQ")],
+        arquivo: Annotated[
+            UploadFile, File(description="Genoma bacteriano em formato FASTA ou FASTQ")
+        ],
         especie: Annotated[str | None, Form()] = None,
         farmacos: Annotated[list[str] | None, Query()] = None,
         x_api_key: Annotated[str | None, Header()] = None,

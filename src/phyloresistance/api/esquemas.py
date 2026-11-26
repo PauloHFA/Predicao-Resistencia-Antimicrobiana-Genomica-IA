@@ -54,9 +54,9 @@ class RespostaPredicaoCompleta(BaseModel):
     """Contrato completo de resposta do job de predição (Seção 9.3, REG-14, REG-15)."""
 
     job_id: str
-    status: Literal["em_fila", "processando", "concluido", "nao_suportado", "rejeitado_qc", "erro"] = (
-        "concluido"
-    )
+    status: Literal[
+        "em_fila", "processando", "concluido", "nao_suportado", "rejeitado_qc", "erro"
+    ] = "concluido"
     especie: str
     formato_entrada: Literal["FASTA", "FASTQ"] = "FASTA"
     qc: ResumoQCResposta

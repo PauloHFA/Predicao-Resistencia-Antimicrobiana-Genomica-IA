@@ -64,7 +64,15 @@ def gerar_figuras_svg_relatorio(
         itens_escada: list[tuple[str, float, str]] = []
         for nome_m, dados_m in escada_cip.items():
             auprc_val = float(dados_m["auprc"])
-            cor = "#2563eb" if "B4" in nome_m else ("#16a34a" if "B1" in nome_m else ("#dc2626" if "Controle" in nome_m else "#64748b"))
+            cor = (
+                "#2563eb"
+                if "B4" in nome_m
+                else (
+                    "#16a34a"
+                    if "B1" in nome_m
+                    else ("#dc2626" if "Controle" in nome_m else "#64748b")
+                )
+            )
             itens_escada.append((nome_m[:26], auprc_val, cor))
         svg_1 = _barra_horizontal_svg(
             titulo="Q1: Escada de Modelos — AUPRC em Grupos Filogenéticos Não Vistos (Ciprofloxacina)",
@@ -81,7 +89,9 @@ def gerar_figuras_svg_relatorio(
     for farm, dados_f in res_farmacos.items():
         m_b4 = dados_f["escada_modelos_grupo_filogenetico"]["B4_XGBoost_F1_F2_F3"]
         itens_vme.append((f"{farm[:12]} (VME bruto)", float(m_b4["vme"]), "#f59e0b"))
-        itens_vme.append((f"{farm[:12]} (VME pós-abst)", float(m_b4["vme_pos_abstencao"]), "#10b981"))
+        itens_vme.append(
+            (f"{farm[:12]} (VME pós-abst)", float(m_b4["vme_pos_abstencao"]), "#10b981")
+        )
     svg_2 = _barra_horizontal_svg(
         titulo="Q4: Redução de Erro Muito Grave (VME) por Abstenção Conformal",
         subtitulo="Comparação da taxa de falsos sensíveis antes (laranja) e depois (verde) de abster-se na zona de dúvida",
@@ -99,7 +109,13 @@ def gerar_figuras_svg_relatorio(
         max_shap = max([float(loc["importancia_shap_media"]) for loc in loci] + [1.0])
         for loc in loci:
             cor_l = "#16a34a" if loc["status"] == "conhecida" else "#3b82f6"
-            itens_shap.append((f"{loc['locus'][:24]} ({loc['status'][:4]})", float(loc["importancia_shap_media"]), cor_l))
+            itens_shap.append(
+                (
+                    f"{loc['locus'][:24]} ({loc['status'][:4]})",
+                    float(loc["importancia_shap_media"]),
+                    cor_l,
+                )
+            )
         svg_3 = _barra_horizontal_svg(
             titulo="Q3: Top-6 Loci por Importância TreeSHAP Agregada (E. coli - Ciprofloxacina)",
             subtitulo="Verde = Determinante Conhecido (CARD/AMRFinderPlus) | Azul = Variante Candidata Descoberta em F3 (k=31)",
@@ -116,9 +132,17 @@ def gerar_figuras_svg_relatorio(
         itens_ext: list[tuple[str, float, str]] = []
         for esp, d_esp in ext.get("multiespecie", {}).items():
             for farm_e, m_e in d_esp.items():
-                itens_ext.append((f"{esp[:10]}:{farm_e[:10]} AUPRC", float(m_e["auprc_b4"]), "#6366f1"))
+                itens_ext.append(
+                    (f"{esp[:10]}:{farm_e[:10]} AUPRC", float(m_e["auprc_b4"]), "#6366f1")
+                )
         for farm_mic, d_mic in ext.get("regressao_mic_iso20776", {}).items():
-            itens_ext.append((f"MIC {farm_mic[:10]} Conc.Ess.", float(d_mic["concordancia_essencial_1_diluicao"]), "#0d9488"))
+            itens_ext.append(
+                (
+                    f"MIC {farm_mic[:10]} Conc.Ess.",
+                    float(d_mic["concordancia_essencial_1_diluicao"]),
+                    "#0d9488",
+                )
+            )
         if itens_ext:
             svg_4 = _barra_horizontal_svg(
                 titulo="Fase 6: Desempenho Multi-Espécie (K. pneumoniae, S. aureus) e Concordância Essencial MIC",
@@ -131,4 +155,3 @@ def gerar_figuras_svg_relatorio(
             caminhos_gerados.append(str(c4))
 
     return caminhos_gerados
-

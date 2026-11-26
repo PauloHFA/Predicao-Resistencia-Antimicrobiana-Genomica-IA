@@ -20,8 +20,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="comando")
 
-    p_run = sub.add_parser("run-all", help="Executa o pipeline completo ponta a ponta (Fases 1 a 7).")
-    p_run.add_argument("--output-dir", default="data/processed", help="Diretório de saída dos artefatos")
+    p_run = sub.add_parser(
+        "run-all", help="Executa o pipeline completo ponta a ponta (Fases 1 a 7)."
+    )
+    p_run.add_argument(
+        "--output-dir", default="data/processed", help="Diretório de saída dos artefatos"
+    )
     p_run.add_argument("--reports-dir", default="reports", help="Diretório de saída dos relatórios")
     p_run.add_argument("--n-isolados", type=int, default=360, help="Tamanho da coorte piloto")
     p_run.add_argument("--n-boot", type=int, default=200, help="Iterações de bootstrap em blocos")
@@ -30,8 +34,12 @@ def main(argv: list[str] | None = None) -> int:
         "demo",
         help="Executa demonstração rápida (< 10s) de predição e explicabilidade SHAP em um isolado FASTA (Seção 16).",
     )
-    p_demo.add_argument("--especie", default="Escherichia coli", help="Espécie bacteriana para demonstração")
-    p_demo.add_argument("--output-dir", default="data/processed", help="Diretório dos modelos treinados")
+    p_demo.add_argument(
+        "--especie", default="Escherichia coli", help="Espécie bacteriana para demonstração"
+    )
+    p_demo.add_argument(
+        "--output-dir", default="data/processed", help="Diretório dos modelos treinados"
+    )
 
     p_dl = sub.add_parser(
         "download-bvbrc",
@@ -128,7 +136,9 @@ def main(argv: list[str] | None = None) -> int:
         resumo = {
             "status": "sucesso",
             "especie": relatorio["especie_piloto"],
-            "total_aprovados_pos_qc_dedup": relatorio["funil_exclusao"]["total_aprovados_pos_qc_dedup"],  # type: ignore[index]
+            "total_aprovados_pos_qc_dedup": relatorio["funil_exclusao"][
+                "total_aprovados_pos_qc_dedup"
+            ],  # type: ignore[index]
             "relatorio_json": str(Path(rep_dir) / "relatorio_validacao.json"),
             "relatorio_markdown": str(Path(rep_dir) / "relatorio_cientifico.md"),
         }
@@ -141,4 +151,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

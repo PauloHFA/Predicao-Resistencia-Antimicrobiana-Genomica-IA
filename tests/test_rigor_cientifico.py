@@ -154,8 +154,14 @@ def test_reg04_reg05_reg11_escada_b1_b4_calibracao_e_abstencao() -> None:
     preds_inc = cal.predizer_com_incerteza(oof_b4)
 
     met_b4 = calcular_metricas_completas(
-        "B4", "grupo_filogenetico", y, cal.calibrar_probabilidades(oof_b4),
-        predicoes_incerteza=preds_inc, clusters=grupos, n_boot=60, seed=42
+        "B4",
+        "grupo_filogenetico",
+        y,
+        cal.calibrar_probabilidades(oof_b4),
+        predicoes_incerteza=preds_inc,
+        clusters=grupos,
+        n_boot=60,
+        seed=42,
     )
     met_k6 = calcular_metricas_completas(
         "Controle_k6", "grupo_filogenetico", y, oof_k6, clusters=grupos, n_boot=30, seed=42

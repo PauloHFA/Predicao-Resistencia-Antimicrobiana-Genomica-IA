@@ -30,7 +30,9 @@ def test_predicao_api_com_fastq_e_saureus_mrsa() -> None:
     )
     r_post = client.post(
         "/v1/predicoes?farmacos=oxacilina",
-        files={"arquivo": ("isolado_mrsa.fastq", io.BytesIO(fastq_mrsa.encode("utf-8")), "text/plain")},
+        files={
+            "arquivo": ("isolado_mrsa.fastq", io.BytesIO(fastq_mrsa.encode("utf-8")), "text/plain")
+        },
         data={"especie": "Staphylococcus aureus"},
     )
     assert r_post.status_code == 202
@@ -75,7 +77,9 @@ def test_seguranca_api_key_e_observabilidade_carga_p95(monkeypatch: pytest.Monke
 
     # Ativa exigência de chave de API
     monkeypatch.setenv("PHYLORESISTANCE_API_KEY", "segredo-pesquisa-123")
-    fastq_curto = sintetizar_fastq_isolado("LOAD_TEST", ["mut_gyrA_S83L"], n_reads_alta_qualidade=25)
+    fastq_curto = sintetizar_fastq_isolado(
+        "LOAD_TEST", ["mut_gyrA_S83L"], n_reads_alta_qualidade=25
+    )
 
     # Sem header X-API-Key -> deve rejeitar com 401
     r_sem_chave = client.post(
@@ -119,4 +123,3 @@ def test_entregaveis_fase7_figuras_svg_datasheet_e_quarto() -> None:
     for arq in arquivos_obrigatorios:
         assert arq.exists(), f"Entregável obrigatório ausente: {arq}"
         assert arq.stat().st_size > 100
-

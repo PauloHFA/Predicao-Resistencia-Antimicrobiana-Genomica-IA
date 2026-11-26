@@ -35,4 +35,3 @@ __all__ = [
     "gerar_manifesto_dados",
     "normalizar_categoria_fenotipo",
 ]
-

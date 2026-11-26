@@ -37,4 +37,3 @@ __all__ = [
     "calcular_peso_classe_balanceado",
     "otimizar_xgb_optuna_por_grupo",
 ]
-

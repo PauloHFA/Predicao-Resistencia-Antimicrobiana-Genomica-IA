@@ -47,7 +47,7 @@ class ResultadoMetricasModelo(BaseModel):
     acuracia_balanceada: float
     concordancia_categorica: float
     vme: float  # Very Major Error: predizer S quando o isolado é R
-    me: float   # Major Error: predizer R quando o isolado é S
+    me: float  # Major Error: predizer R quando o isolado é S
     brier_score: float
     ece: float
     cobertura_conformal: float = 1.0
@@ -70,7 +70,9 @@ def calcular_ece(y_true: np.ndarray, probs: np.ndarray, n_bins: int = 10) -> flo
         return 0.0
 
     for i in range(n_bins):
-        mascara = (p_arr >= limites[i]) & (p_arr < limites[i + 1] if i < n_bins - 1 else p_arr <= limites[i + 1])
+        mascara = (p_arr >= limites[i]) & (
+            p_arr < limites[i + 1] if i < n_bins - 1 else p_arr <= limites[i + 1]
+        )
         if np.any(mascara):
             acc_bin = float(np.mean(y_arr[mascara]))
             conf_bin = float(np.mean(p_arr[mascara]))
@@ -147,7 +149,11 @@ def calcular_metricas_completas(
         if np.any(mascara_cobertos):
             y_cob = y_arr[mascara_cobertos]
             pred_cob = np.array(
-                [1 if p.classe == "resistente" else 0 for p in predicoes_incerteza if not p.absteve],
+                [
+                    1 if p.classe == "resistente" else 0
+                    for p in predicoes_incerteza
+                    if not p.absteve
+                ],
                 dtype=np.int32,
             )
             _, _, vme_pos, me_pos = _calcular_vme_me(y_cob, pred_cob)
@@ -230,7 +236,9 @@ def bootstrap_em_blocos_por_cluster(
 
     def _empacotar(est: float, amostras: list[float]) -> IntervaloConfiancaBloco:
         if not amostras:
-            return IntervaloConfiancaBloco(estimativa=round(est, 4), ic95_inferior=round(est, 4), ic95_superior=round(est, 4))
+            return IntervaloConfiancaBloco(
+                estimativa=round(est, 4), ic95_inferior=round(est, 4), ic95_superior=round(est, 4)
+            )
         inf = float(np.percentile(amostras, 2.5))
         sup = float(np.percentile(amostras, 97.5))
         return IntervaloConfiancaBloco(
@@ -356,7 +364,9 @@ def calcular_metricas_mic_iso20776(
         cats_reais = [ponto_corte.classificar(float(m)) for m in mic_real]
         cats_preds = [ponto_corte.classificar(float(m)) for m in mic_pred_arred]
         conc_cat = float(
-            np.mean([1.0 if cr == cp else 0.0 for cr, cp in zip(cats_reais, cats_preds, strict=False)])
+            np.mean(
+                [1.0 if cr == cp else 0.0 for cr, cp in zip(cats_reais, cats_preds, strict=False)]
+            )
         )
     else:
         conc_cat = conc_essencial
@@ -368,5 +378,3 @@ def calcular_metricas_mic_iso20776(
         rmse_log2_mic=round(rmse, 4),
         mae_log2_mic=round(mae, 4),
     )
-
-

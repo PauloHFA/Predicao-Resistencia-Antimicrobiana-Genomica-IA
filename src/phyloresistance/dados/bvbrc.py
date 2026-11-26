@@ -169,16 +169,16 @@ def gerar_coorte_piloto_ecoli(
     rng = np.random.default_rng(seed)
 
     linhagens_st = [
-        ("ST131", 0.72),   # Clone pandêmico altamente resistente
+        ("ST131", 0.72),  # Clone pandêmico altamente resistente
         ("ST1193", 0.65),  # Clone emergente resistente a fluoroquinolonas
-        ("ST410", 0.60),   # Clone internacional resistente
+        ("ST410", 0.60),  # Clone internacional resistente
         ("ST648", 0.55),
         ("ST405", 0.50),
         ("ST38", 0.42),
         ("ST69", 0.28),
         ("ST10", 0.22),
-        ("ST73", 0.14),    # Linhagem frequentemente sensível
-        ("ST95", 0.10),    # Linhagem frequentemente sensível
+        ("ST73", 0.14),  # Linhagem frequentemente sensível
+        ("ST95", 0.10),  # Linhagem frequentemente sensível
         ("ST12", 0.12),
         ("ST127", 0.15),
     ]
@@ -279,7 +279,11 @@ def gerar_coorte_piloto_ecoli(
                 )
                 prob_r = 1.0 / (1.0 + np.exp(-(score_genetico - 3.2)))
                 is_r = bool(rng.random() < prob_r)
-                mic = float(rng.choice([2.0, 4.0, 8.0, 16.0])) if is_r else float(rng.choice([0.015, 0.03, 0.06, 0.125]))
+                mic = (
+                    float(rng.choice([2.0, 4.0, 8.0, 16.0]))
+                    if is_r
+                    else float(rng.choice([0.015, 0.03, 0.06, 0.125]))
+                )
             elif farmaco == "gentamicina":
                 score_genetico = (
                     3.2 * int(genotipo["gene_aac3_IIa"])
@@ -292,7 +296,11 @@ def gerar_coorte_piloto_ecoli(
                 )
                 prob_r = 1.0 / (1.0 + np.exp(-(score_genetico - 2.6)))
                 is_r = bool(rng.random() < prob_r)
-                mic = float(rng.choice([16.0, 32.0, 64.0])) if is_r else float(rng.choice([0.25, 0.5, 1.0]))
+                mic = (
+                    float(rng.choice([16.0, 32.0, 64.0]))
+                    if is_r
+                    else float(rng.choice([0.25, 0.5, 1.0]))
+                )
             else:  # cefuroxima
                 score_genetico = (
                     3.2 * int(genotipo["gene_blaCTX_M_15"])
@@ -304,7 +312,11 @@ def gerar_coorte_piloto_ecoli(
                 )
                 prob_r = 1.0 / (1.0 + np.exp(-(score_genetico - 2.6)))
                 is_r = bool(rng.random() < prob_r)
-                mic = float(rng.choice([32.0, 64.0, 128.0])) if is_r else float(rng.choice([1.0, 2.0, 4.0]))
+                mic = (
+                    float(rng.choice([32.0, 64.0, 128.0]))
+                    if is_r
+                    else float(rng.choice([1.0, 2.0, 4.0]))
+                )
 
             registros_brutos.append(
                 RegistroBrutoBVBRC(
@@ -428,8 +440,8 @@ def gerar_coorte_piloto_ecoli(
             "pais": "BR",
             "ano": 2023,
             "tamanho_pb": 3_100_000,  # abaixo do mínimo de 4.4 Mb
-            "contigs": 1250,          # acima do máximo de 500
-            "n50": 4_500,             # abaixo de 20.000
+            "contigs": 1250,  # acima do máximo de 500
+            "n50": 4_500,  # abaixo de 20.000
             "fracao_n": 0.08,
             "completude": 78.0,
             "contaminacao": 12.5,
@@ -578,19 +590,37 @@ def gerar_coorte_especie_extensao(
                     genotipo[cand_ativo_farmaco] = 1
 
             soma_conhecidos = sum(int(genotipo[d]) for d in dets_farm)
-            tem_cand_farm = 1 if (cand_ativo_farmaco and int(genotipo[cand_ativo_farmaco]) == 1) else 0
+            tem_cand_farm = (
+                1 if (cand_ativo_farmaco and int(genotipo[cand_ativo_farmaco]) == 1) else 0
+            )
             score = 6.0 * soma_conhecidos + 4.8 * tem_cand_farm
             prob_r = 1.0 / (1.0 + np.exp(-(score - 3.2)))
             is_r = bool(rng.random() < prob_r)
 
             if farmaco == "oxacilina":
-                mic = float(rng.choice([8.0, 16.0, 32.0, 64.0])) if is_r else float(rng.choice([0.25, 0.5, 1.0]))
+                mic = (
+                    float(rng.choice([8.0, 16.0, 32.0, 64.0]))
+                    if is_r
+                    else float(rng.choice([0.25, 0.5, 1.0]))
+                )
             elif farmaco == "ceftriaxona":
-                mic = float(rng.choice([8.0, 16.0, 32.0])) if is_r else float(rng.choice([0.125, 0.25, 0.5]))
+                mic = (
+                    float(rng.choice([8.0, 16.0, 32.0]))
+                    if is_r
+                    else float(rng.choice([0.125, 0.25, 0.5]))
+                )
             elif farmaco == "gentamicina":
-                mic = float(rng.choice([16.0, 32.0, 64.0])) if is_r else float(rng.choice([0.25, 0.5, 1.0]))
+                mic = (
+                    float(rng.choice([16.0, 32.0, 64.0]))
+                    if is_r
+                    else float(rng.choice([0.25, 0.5, 1.0]))
+                )
             else:
-                mic = float(rng.choice([4.0, 8.0, 16.0])) if is_r else float(rng.choice([0.06, 0.125, 0.25]))
+                mic = (
+                    float(rng.choice([4.0, 8.0, 16.0]))
+                    if is_r
+                    else float(rng.choice([0.06, 0.125, 0.25]))
+                )
 
             registros_brutos.append(
                 RegistroBrutoBVBRC(
@@ -730,4 +760,3 @@ def baixar_dados_bvbrc_api(
     )
     hash_sha256 = calcular_sha256_arquivo(caminho_arquivo)
     return registros_parseados, caminho_arquivo, hash_sha256
-

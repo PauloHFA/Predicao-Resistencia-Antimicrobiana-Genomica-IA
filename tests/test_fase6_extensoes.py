@@ -76,7 +76,9 @@ def test_regressao_mic_log2_e_concordancia_essencial_iso20776() -> None:
     mapa_mic = {
         r.genome_id: float(r.mic_mg_l)
         for r in regs
-        if r.farmaco == "ciprofloxacina" and r.genome_id.startswith("ECOLI_1") and r.mic_mg_l is not None
+        if r.farmaco == "ciprofloxacina"
+        and r.genome_id.startswith("ECOLI_1")
+        and r.mic_mg_l is not None
     }
     mics = np.array([mapa_mic[gid] for gid in df_geno_base["genome_id"].values], dtype=np.float64)
 
@@ -107,9 +109,11 @@ def test_modelo_sequencia_b6_e_modelo_multisaida() -> None:
 
     curados, _ = curar_rotulos(regs)
     df_cur = converter_curados_para_dataframe(curados)
-    pivo = df_cur[df_cur["genome_id"].isin(df_geno_base["genome_id"])].pivot(
-        index="genome_id", columns="farmaco", values="y"
-    ).loc[df_geno_base["genome_id"].values]
+    pivo = (
+        df_cur[df_cur["genome_id"].isin(df_geno_base["genome_id"])]
+        .pivot(index="genome_id", columns="farmaco", values="y")
+        .loc[df_geno_base["genome_id"].values]
+    )
     Y_multi = pivo[["ciprofloxacina", "gentamicina", "cefuroxima"]].to_numpy(dtype=np.int32)
 
     b6 = ModeloSequenciaConvolucionalB6(seed=42).fit(X_f12[:90], X_f3[:90], Y_multi[:90, 0])
@@ -128,13 +132,17 @@ def test_multiespecie_kpneumoniae_e_saureus_mrsa() -> None:
         ("Klebsiella pneumoniae", "ceftriaxona"),
         ("Staphylococcus aureus", "oxacilina"),
     ]:
-        regs, _, df_geno = gerar_coorte_especie_extensao(especie=especie, n_isolados_base=100, seed=42)
+        regs, _, df_geno = gerar_coorte_especie_extensao(
+            especie=especie, n_isolados_base=100, seed=42
+        )
         curados, _ = curar_rotulos(regs, especie_alvo=especie, farmacos_alvo=(farmaco_teste,))
         assert len(curados) == 100
         if especie == "Staphylococcus aureus":
             assert PONTOS_CORTE_SAUREUS["oxacilina"].classificar(8.0) == "R"
             assert PONTOS_CORTE_SAUREUS["oxacilina"].classificar(0.5) == "S"
-        df_f12, X_f3, nomes_f3, _ = construir_matrizes_atributos_coorte(df_geno, especie=especie, seed=42)
+        df_f12, X_f3, nomes_f3, _ = construir_matrizes_atributos_coorte(
+            df_geno, especie=especie, seed=42
+        )
         assert len(df_f12) == 100
         assert X_f3.shape[0] == 100
         assert len(nomes_f3) > 10
@@ -184,4 +192,3 @@ def test_validacao_externa_ncbi_pathogen_detection() -> None:
 
     assert met_b4_ext.auprc > met_b1_ext.auprc
     assert met_b4_ext.vme < met_b1_ext.vme
-

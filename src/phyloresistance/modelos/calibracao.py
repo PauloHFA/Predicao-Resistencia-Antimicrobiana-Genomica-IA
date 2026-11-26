@@ -84,9 +84,7 @@ class CalibradorConformalAMR:
             return np.clip(self._platt.predict_proba(logits)[:, 1], 0.01, 0.99)
         return p_arr
 
-    def predizer_com_incerteza(
-        self, probs_brutas: np.ndarray
-    ) -> list[PredicaoComIncerteza]:
+    def predizer_com_incerteza(self, probs_brutas: np.ndarray) -> list[PredicaoComIncerteza]:
         """
         Gera predições calibradas com conjunto conformal e abstenção explícita ('indeterminado')
         para isolados na zona de dúvida (Seção 6.2 e Q4).
@@ -131,4 +129,3 @@ class CalibradorConformalAMR:
                     )
                 )
         return resultados
-
